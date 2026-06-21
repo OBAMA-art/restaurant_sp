@@ -29,15 +29,23 @@
                 <p class="text-white-50 text-center py-3 mb-0">{% trans "Aucun ingrédient. Utilise « Autre » ci-dessous." %}</p>
                 {% endfor %}
 
-                <!-- Autre ingrédient -->
-                <div class="d-flex justify-content-between align-items-center py-2 mt-1 gap-2">
-                    <input type="text" name="autre_label" class="form-control bg-black text-white border-gold-transparent"
-                        placeholder="{% trans 'Autre ingrédient…' %}" style="max-width: 45%;">
-                    <div class="input-group" style="max-width: 180px;">
-                        <input type="number" inputmode="numeric" min="0" step="1" name="autre_amount"
-                            class="form-control bg-black text-white border-gold-transparent text-end marche-amount" placeholder="0">
-                        <span class="input-group-text bg-black text-white-50 border-gold-transparent small">FCFA</span>
+                <!-- Autres ingrédients (ajoutés un par un) -->
+                <div id="autres-container">
+                    <div class="d-flex justify-content-between align-items-center py-2 mt-1 gap-2 autre-row">
+                        <input type="text" name="autre_label" class="form-control bg-black text-white border-gold-transparent"
+                            placeholder="{% trans 'Autre ingrédient…' %}" style="max-width: 45%;">
+                        <div class="input-group" style="max-width: 180px;">
+                            <input type="number" inputmode="numeric" min="0" step="1" name="autre_amount"
+                                class="form-control bg-black text-white border-gold-transparent text-end marche-amount" placeholder="0">
+                            <span class="input-group-text bg-black text-white-50 border-gold-transparent small">FCFA</span>
+                        </div>
                     </div>
+                </div>
+
+                <div class="text-center mt-2">
+                    <button type="button" id="add-autre" class="btn btn-outline-gold btn-sm">
+                        ➕ {% trans "Ajouter un ingrédient" %}
+                    </button>
                 </div>
             </div>
 
@@ -57,6 +65,15 @@
 <style>
     .border-gold-transparent { border-color: rgba(212,175,55,0.25) !important; }
     .text-gold-muted { color: rgba(212,175,55,0.7); }
+    .btn-outline-gold {
+        color: #d4af37;
+        border-color: rgba(212,175,55,0.5);
+    }
+    .btn-outline-gold:hover {
+        color: #000;
+        background-color: #d4af37;
+        border-color: #d4af37;
+    }
 </style>
 
 <script>
@@ -70,9 +87,25 @@
             });
             document.getElementById('marche-total').innerText = format(total);
         }
-        document.querySelectorAll('.marche-amount').forEach(function (i) {
-            i.addEventListener('input', recompute);
+
+        // Recalcul du total : délégation pour couvrir les lignes ajoutées dynamiquement.
+        document.addEventListener('input', function (e) {
+            if (e.target && e.target.classList.contains('marche-amount')) recompute();
         });
+
+        // Bouton « Ajouter un ingrédient » : clone la dernière ligne « autre ».
+        var addBtn = document.getElementById('add-autre');
+        var container = document.getElementById('autres-container');
+        if (addBtn && container) {
+            addBtn.addEventListener('click', function () {
+                var rows = container.querySelectorAll('.autre-row');
+                var clone = rows[rows.length - 1].cloneNode(true);
+                clone.querySelectorAll('input').forEach(function (input) { input.value = ''; });
+                container.appendChild(clone);
+                var first = clone.querySelector('input[name="autre_label"]');
+                if (first) first.focus();
+            });
+        }
     })();
 </script>
 {% endblock %}
