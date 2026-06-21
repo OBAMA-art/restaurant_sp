@@ -28,7 +28,17 @@
                         <label class="form-label text-gold small text-uppercase fw-bold letter-spacing-1" for="{{ field.id_for_label }}">
                             {{ field.label }}
                         </label>
+                        {% if field.name == 'password' %}
+                        <div class="pw-field">
+                            {{ field }}
+                            <button type="button" class="btn-eye" data-target="{{ field.id_for_label }}"
+                                    aria-label="{% trans 'Afficher le mot de passe' %}" title="{% trans 'Afficher / masquer le mot de passe' %}">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% else %}
                         {{ field }}
+                        {% endif %}
                         {% for error in field.errors %}
                             <div class="text-danger small mt-1">{{ error }}</div>
                         {% endfor %}
@@ -52,6 +62,15 @@
     .border-gold-transparent { border: 1px solid rgba(212, 175, 55, 0.3) !important; }
     .letter-spacing-1 { letter-spacing: 1px; }
     .bg-gold-primary { background-color: var(--gold-primary); }
+    /* Bouton afficher/masquer le mot de passe */
+    .pw-field { position: relative; }
+    .pw-field input { padding-right: 2.9rem !important; }
+    .btn-eye {
+        position: absolute; top: 50%; right: 8px; transform: translateY(-50%);
+        background: transparent; border: 0; cursor: pointer;
+        color: rgba(212, 175, 55, 0.85); font-size: 1.05rem; line-height: 1; padding: 6px 9px;
+    }
+    .btn-eye:hover, .btn-eye:focus { color: var(--gold-primary); outline: none; }
     .form-control:focus {
         border-color: var(--gold-primary) !important;
         box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.15) !important;
@@ -59,4 +78,21 @@
         color: #fff !important;
     }
 </style>
+
+<script>
+    // Afficher / masquer le mot de passe
+    (function () {
+        document.querySelectorAll('.btn-eye').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var inp = document.getElementById(btn.dataset.target);
+                if (!inp) return;
+                var show = inp.type === 'password';
+                inp.type = show ? 'text' : 'password';
+                var icon = btn.querySelector('i');
+                if (icon) icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+                btn.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+            });
+        });
+    })();
+</script>
 {% endblock %}
