@@ -767,16 +767,20 @@ def marche_depenses(request):
                     MarcheDepense.objects.create(marche=marche, label=ing.name, amount=amount)
                     created += 1
 
-            autre_label = (request.POST.get('autre_label') or '').strip()
-            autre_amount = (request.POST.get('autre_amount') or '').strip()
-            if autre_label and autre_amount:
+            autre_labels = request.POST.getlist('autre_label')
+            autre_amounts = request.POST.getlist('autre_amount')
+            for autre_label, autre_amount in zip(autre_labels, autre_amounts):
+                autre_label = (autre_label or '').strip()
+                autre_amount = (autre_amount or '').strip()
+                if not (autre_label and autre_amount):
+                    continue
                 try:
                     amount = Decimal(autre_amount)
-                    if amount > 0:
-                        MarcheDepense.objects.create(marche=marche, label=autre_label, amount=amount)
-                        created += 1
                 except (ValueError, ArithmeticError):
-                    pass
+                    continue
+                if amount.is_finite() and amount > 0:
+                    MarcheDepense.objects.create(marche=marche, label=autre_label, amount=amount)
+                    created += 1
 
         if created:
             messages.success(request, f"{created} dépense(s) enregistrée(s).")
