@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tableau de Bord Cuisine | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row pt-4">
+    <div class="col-12 mb-5 d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="display-4 font-serif text-gold mb-0 text-uppercase letter-spacing-2">Tableau de Bord <span class="text-white">Cuisine</span></h1>
+            <p class="text-white-50 mt-2 d-flex align-items-center gap-2">
+                <span class="pulse-green"></span> Station de contrôle en direct
+            </p>
+        </div>
+        <div class="text-end">
+            <div class="badge bg-soft-gold text-gold p-3 border border-gold-transparent rounded-4">
+                <span id="order-count" class="fs-4 fw-bold">{{ orders|length }}</span>
+                <span class="small d-block text-uppercase">Commandes Actives</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        {% if orders %}
+            {% for order in orders %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="card card-premium h-100 border-0 shadow-lg position-relative overflow-hidden">
+                        <!-- Status Strip -->
+                        <div class="position-absolute top-0 start-0 w-100 status-strip {% if order.status == 'PENDING' %}bg-pending{% else %}bg-cooking{% endif %}" style="height: 6px;"></div>
+                        
+                        <div class="card-header bg-transparent border-gold-transparent d-flex justify-content-between align-items-center py-4 px-4">
+                            <div>
+                                <h3 class="m-0 fw-bold text-white font-serif">#{{ order.id }}</h3>
+                                <span class="text-white-50 small">Récue à {{ order.created_at|time:"H:i" }}</span>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-gold-primary text-black fs-5 px-3 py-2 rounded-3">TABLE {{ order.table.number }}</span>
+                            </div>
+                        </div>
+
+                        <div class="card-body px-4 py-3">
+                            <h6 class="text-gold text-uppercase small letter-spacing-1 mb-3">Détails de la commande</h6>
+                            <ul class="list-group list-group-flush mb-4 bg-transparent">
+                                {% for item in order.items.all %}
+                                    <li class="list-group-item bg-transparent border-gold-transparent px-0 py-3 d-flex justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge bg-soft-gold text-gold me-3 fs-5 border border-gold-transparent">x{{ item.quantity }}</span>
+                                            <span class="text-white fs-5 fw-600">{{ item.menu_item.name }}</span>
+                                        </div>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="card-footer bg-soft-dark border-0 p-4">
+                            {% if order.status == 'PENDING' %}
+                                <a href="{% url 'update_order_status' order.id 'COOKING' %}" class="btn btn-danger w-100 py-3 fw-bold letter-spacing-1 animate-pulse-btn">
+                                    LANCER LA PRÉPARATION <i class="bi bi-fire ms-2"></i>
+                                </a>
+                            {% elif order.status == 'COOKING' %}
+                                <a href="{% url 'update_order_status' order.id 'READY' %}" class="btn btn-gold w-100 py-3 fw-bold letter-spacing-1">
+                                    MARQUER COMME PRÊT <i class="bi bi-check2-all ms-2 fs-4"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5 border border-gold-transparent rounded-5 bg-soft-dark">
+                <div class="display-1 text-gold opacity-25 mb-4">🏆</div>
+                <h2 class="text-white">Cuisine Sous Contrôle</h2>
+                <p class="lead text-white-50">Aucune commande en attente pour le moment. Reposez-vous, Chef !</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Systèmes Audio & Refresh -->
+<audio id="orderSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+
+<style>
+    .bg-soft-gold { background-color: rgba(212, 175, 55, 0.08); }
+    .bg-soft-dark { background-color: rgba(255,255,255,0.03); }
+    .letter-spacing-2 { letter-spacing: 2px; }
+    .border-gold-transparent { border-color: rgba(212, 175, 55, 0.1) !important; }
+    
+    .pulse-green {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        background-color: #2ecc71;
+        border-radius: 50%;
+        margin-right: 5px;
+        animation: pulse-green 2s infinite;
+    }
+
+    @keyframes pulse-green {
+        0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+    }
+
+    @keyframes pulse-red-btn {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); }
+        50% { transform: scale(1.02); box-shadow: 0 0 20px 0 rgba(255, 71, 87, 0.6); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); }
+    }
+
+    .animate-pulse-btn {
+        animation: pulse-red-btn 1.5s infinite;
+        background-color: #ff4757 !important;
+        border: none !important;
+        color: white !important;
+    }
+    .bg-pending { background-color: #ff4757 !important; }
+    .bg-cooking { background-color: var(--gold-primary) !important; }
+</style>
+
+<script>
+    let lastOrderCount = parseInt("{{ orders|length }}") || 0;
+    
+    function checkNewOrders() {
+        fetch('{% url "check_new_orders" %}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.count > lastOrderCount) {
+                    const sound = document.getElementById('orderSound');
+                    sound.play().catch(e => console.log("Audio play blocked."));
+                    setTimeout(() => window.location.reload(), 1500);
+                } else if (data.count < lastOrderCount) {
+                    window.location.reload();
+                }
+            })
+            .catch(error => console.error('API Error:', error));
+    }
+
+    // Refresh every 10 seconds
+    setInterval(checkNewOrders, 10000);
+</script>
+{% endblock %}

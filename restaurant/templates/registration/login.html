@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Connexion" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-5 col-md-7" data-aos="zoom-in">
+        <div class="card card-premium p-4 p-md-5 shadow-lg border-0 bg-dark text-white">
+            <div class="text-center mb-5">
+                <h1 class="display-5 font-serif text-gold mb-2">{% trans "Connexion" %}</h1>
+                <div class="mx-auto bg-gold-primary mb-3" style="height: 2px; width: 70px;"></div>
+                <p class="text-white-50">{% trans "Heureux de vous revoir au Paradis." %}</p>
+            </div>
+
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small">
+                        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="mb-4">
+                        <label class="form-label text-gold small text-uppercase fw-bold letter-spacing-1" for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-gold btn-lg w-100 py-3 fw-bold letter-spacing-1 shadow-lg mt-2">
+                    {% trans "SE CONNECTER" %}
+                </button>
+            </form>
+
+            <p class="text-center text-white-50 mt-4 mb-0">
+                {% trans "Pas encore de compte ?" %}
+                <a href="{% url 'register' %}" class="text-gold fw-bold text-decoration-none">{% trans "Créer un compte" %}</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-gold-transparent { border: 1px solid rgba(212, 175, 55, 0.3) !important; }
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .bg-gold-primary { background-color: var(--gold-primary); }
+    .form-control:focus {
+        border-color: var(--gold-primary) !important;
+        box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.15) !important;
+        background-color: #1a1a1a !important;
+        color: #fff !important;
+    }
+</style>
+{% endblock %}

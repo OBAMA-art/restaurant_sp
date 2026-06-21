@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Enregistrer une vente" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3 simple-mode">
+    <div class="col-lg-7 col-md-9">
+
+        <div class="text-center mb-4">
+            <h1 class="display-6 font-serif text-gold mb-1">🛵 {% trans "Enregistrer une vente" %}</h1>
+            <p class="text-white-50 small mb-0">{% trans "Une livraison = une ligne. La date peut être celle d'un jour passé." %}</p>
+        </div>
+
+        <form method="post" id="vente-form" data-marche-id="{{ marche.id }}" class="card card-premium border-0 bg-dark text-white p-4 mb-3">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label text-gold small text-uppercase fw-bold" for="date">{% trans "Date" %}</label>
+                <input type="date" name="date" id="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
+                    class="form-control bg-black text-white border-gold-transparent">
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-gold small text-uppercase fw-bold" for="amount">{% trans "Montant" %}</label>
+                <div class="input-group">
+                    <input type="number" inputmode="numeric" min="1" step="1" name="amount" id="amount" required autofocus
+                        class="form-control bg-black text-white border-gold-transparent text-end fs-5" placeholder="0">
+                    <span class="input-group-text bg-black text-white-50 border-gold-transparent">FCFA</span>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-gold small text-uppercase fw-bold" for="client">{% trans "Client" %} <span class="text-white-50">({% trans "optionnel" %})</span></label>
+                <input type="text" name="client" id="client" class="form-control bg-black text-white border-gold-transparent"
+                    placeholder="{% trans 'Ex : Mariam, Bonamoussadi' %}">
+            </div>
+            <div class="d-grid gap-2">
+                <button type="submit" id="vente-submit" class="btn btn-gold btn-touch">✓ {% trans "Enregistrer la vente" %}</button>
+                <a href="#" id="cancel-edit" style="display:none;" class="btn btn-link text-white-50"
+                   onclick="event.preventDefault(); if(window.SPCancelEdit) SPCancelEdit();">{% trans "Annuler la modification" %}</a>
+                <a href="{% url 'marche_dashboard' %}" class="btn btn-link text-gold-muted">{% trans "Retour au tableau de bord" %}</a>
+            </div>
+        </form>
+
+        <!-- Ventes saisies hors ligne, pas encore envoyées au serveur -->
+        <div id="pending-card" class="card card-premium border-0 bg-dark text-white p-4 mb-3" style="display:none;">
+            <div class="small text-uppercase letter-spacing-1 mb-3" style="color:#ffe9a8;">🕓 {% trans "En attente d'envoi" %}</div>
+            <div id="pending-ventes-list"></div>
+            <button type="button" onclick="if(window.SPSync){SPSync();}" class="btn btn-outline-gold btn-touch mt-3">📤 {% trans "Envoyer maintenant" %}</button>
+        </div>
+
+        {% if recentes %}
+        <div class="card card-premium border-0 bg-dark text-white p-4">
+            <div class="text-white-50 small text-uppercase letter-spacing-1 mb-3">{% trans "Dernières ventes saisies" %} <span class="text-white-50">— {% trans "touche pour modifier" %}</span></div>
+            {% for v in recentes %}
+            <a href="{% url 'marche_vente_edit' v.id %}" class="tap-row d-flex justify-content-between align-items-center border-bottom border-gold-transparent text-decoration-none">
+                <span class="text-white">{{ v.date|date:'d/m' }}{% if v.client %} · <span class="text-white-50">{{ v.client }}</span>{% endif %}</span>
+                <span class="fw-bold text-gold">{{ v.amount|floatformat:0 }} FCFA <i class="fas fa-pen text-white-50 ms-2 small"></i></span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .border-gold-transparent { border-color: rgba(212,175,55,0.25) !important; }
+    .text-gold-muted { color: rgba(212,175,55,0.7); }
+    .letter-spacing-1 { letter-spacing: 1px; }
+</style>
+
+<script>
+    (function () {
+        var form = document.getElementById('vente-form');
+        var submitBtn = document.getElementById('vente-submit');
+        var cancelLink = document.getElementById('cancel-edit');
+        var TODAY = '{{ today|date:"Y-m-d" }}';
+        var editingLocalId = null;
+
+        function escapeHtml(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+        function fmt(n) { return Number(n).toLocaleString('fr-FR'); }
+        function toast(t) {
+            if (window.Swal) Swal.fire({ icon: 'success', title: t, toast: true, position: 'top-end', timer: 3000, showConfirmButton: false, background: '#1a1a1a', color: '#fff', iconColor: '#c5a059' });
+        }
+        function setEditMode(on) {
+            if (submitBtn) submitBtn.innerHTML = on ? '✓ Mettre à jour la vente' : '✓ Enregistrer la vente';
+            if (cancelLink) cancelLink.style.display = on ? 'block' : 'none';
+        }
+        function resetForm() {
+            form.reset();
+            if (form.date) form.date.value = TODAY;
+            editingLocalId = null;
+            setEditMode(false);
+        }
+        window.SPCancelEdit = resetForm;
+
+        function startEdit(localId) {
+            var v = SPOffline.getVentes().filter(function (x) { return x.localId === localId; })[0];
+            if (!v) return;
+            form.date.value = v.date || TODAY;
+            form.amount.value = v.amount;
+            form.client.value = v.client || '';
+            editingLocalId = localId;
+            setEditMode(true);
+            window.scrollTo(0, 0);
+            form.amount.focus();
+        }
+
+        // Ventes en attente (saisies hors ligne), avec modifier / supprimer.
+        function renderPending() {
+            var card = document.getElementById('pending-card');
+            var list = document.getElementById('pending-ventes-list');
+            if (!card || !list || !window.SPOffline) return;
+            var items = SPOffline.getVentes();
+            card.style.display = items.length ? 'block' : 'none';
+            list.innerHTML = '';
+            items.forEach(function (v) {
+                var who = v.client ? ' · <span class="text-white-50">' + escapeHtml(v.client) + '</span>' : '';
+                var row = document.createElement('div');
+                row.className = 'd-flex justify-content-between align-items-center py-2 border-bottom border-gold-transparent';
+                row.innerHTML =
+                    '<span class="text-white">' + escapeHtml(v.date) + who + '</span>' +
+                    '<span class="d-flex align-items-center gap-2">' +
+                        '<span class="fw-bold" style="color:#ffe9a8;">' + fmt(v.amount) + ' FCFA <span class="small">🕓</span></span>' +
+                        '<button type="button" class="btn btn-link p-1 text-white-50 act-edit" data-id="' + v.localId + '" aria-label="Modifier"><i class="fas fa-pen"></i></button>' +
+                        '<button type="button" class="btn btn-link p-1 text-danger act-del" data-id="' + v.localId + '" aria-label="Supprimer"><i class="fas fa-times"></i></button>' +
+                    '</span>';
+                list.appendChild(row);
+            });
+            list.querySelectorAll('.act-del').forEach(function (b) {
+                b.onclick = function () {
+                    if (confirm('Supprimer cette vente en attente ?')) {
+                        SPOffline.removeVente(b.dataset.id);
+                        if (editingLocalId === b.dataset.id) resetForm();
+                        renderPending();
+                        if (window.SPRefreshPending) SPRefreshPending();
+                    }
+                };
+            });
+            list.querySelectorAll('.act-edit').forEach(function (b) {
+                b.onclick = function () { startEdit(b.dataset.id); };
+            });
+        }
+
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                // Modifier une vente en attente (toujours local)
+                if (editingLocalId) {
+                    e.preventDefault();
+                    var a1 = form.amount.value;
+                    if (!a1 || parseInt(a1, 10) <= 0) { form.amount.focus(); return; }
+                    SPOffline.updateVente(editingLocalId, { date: form.date.value || TODAY, amount: a1, client: form.client.value || '' });
+                    resetForm();
+                    renderPending();
+                    if (window.SPRefreshPending) SPRefreshPending();
+                    toast('Vente modifiée');
+                    return;
+                }
+                if (navigator.onLine) return;   // en ligne : envoi normal au serveur
+                e.preventDefault();             // hors ligne : on garde sur le téléphone
+                var amount = form.amount.value;
+                if (!amount || parseInt(amount, 10) <= 0) { form.amount.focus(); return; }
+                SPOffline.addVente({ date: form.date.value || TODAY, amount: amount, client: form.client.value || '', marcheId: form.dataset.marcheId || '' });
+                resetForm();
+                renderPending();
+                if (window.SPRefreshPending) SPRefreshPending();
+                toast('Enregistré sur ton téléphone — sera envoyé au retour du réseau');
+            });
+        }
+
+        window.SPRenderPendingVentes = renderPending;
+        renderPending();
+    })();
+</script>
+{% endblock %}

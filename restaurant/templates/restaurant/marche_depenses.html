@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Faire le marché" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3 simple-mode">
+    <div class="col-lg-7 col-md-9">
+
+        <div class="text-center mb-4">
+            <h1 class="display-6 font-serif text-gold mb-1">🛒 {% trans "Faire le marché" %}</h1>
+            <p class="text-white-50 small mb-0">{% trans "Pour chaque ingrédient, entre ce que tu as dépensé." %}</p>
+        </div>
+
+        <form method="post" id="marche-form">
+            {% csrf_token %}
+            <div class="card card-premium border-0 bg-dark text-white p-3 mb-3">
+                {% for ing in ingredients %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-gold-transparent">
+                    <label for="amount_{{ ing.id }}" class="text-white mb-0">{{ ing.name }}</label>
+                    <div class="input-group" style="max-width: 180px;">
+                        <input type="number" inputmode="numeric" min="0" step="1" name="amount_{{ ing.id }}"
+                            id="amount_{{ ing.id }}" class="form-control bg-black text-white border-gold-transparent text-end marche-amount"
+                            placeholder="0">
+                        <span class="input-group-text bg-black text-white-50 border-gold-transparent small">FCFA</span>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-white-50 text-center py-3 mb-0">{% trans "Aucun ingrédient. Utilise « Autre » ci-dessous." %}</p>
+                {% endfor %}
+
+                <!-- Autre ingrédient -->
+                <div class="d-flex justify-content-between align-items-center py-2 mt-1 gap-2">
+                    <input type="text" name="autre_label" class="form-control bg-black text-white border-gold-transparent"
+                        placeholder="{% trans 'Autre ingrédient…' %}" style="max-width: 45%;">
+                    <div class="input-group" style="max-width: 180px;">
+                        <input type="number" inputmode="numeric" min="0" step="1" name="autre_amount"
+                            class="form-control bg-black text-white border-gold-transparent text-end marche-amount" placeholder="0">
+                        <span class="input-group-text bg-black text-white-50 border-gold-transparent small">FCFA</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-premium border-0 bg-dark text-white p-3 mb-3 d-flex flex-row justify-content-between align-items-center">
+                <span class="text-white-50">{% trans "Total du marché" %}</span>
+                <span class="fs-4 fw-bold text-gold"><span id="marche-total">0</span> <small class="text-white-50">FCFA</small></span>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-gold btn-touch">✓ {% trans "Enregistrer le marché" %}</button>
+                <a href="{% url 'marche_dashboard' %}" class="btn btn-link text-gold-muted">{% trans "Retour" %}</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .border-gold-transparent { border-color: rgba(212,175,55,0.25) !important; }
+    .text-gold-muted { color: rgba(212,175,55,0.7); }
+</style>
+
+<script>
+    (function () {
+        function format(n) { return n.toLocaleString('fr-FR'); }
+        function recompute() {
+            var total = 0;
+            document.querySelectorAll('.marche-amount').forEach(function (i) {
+                var v = parseInt(i.value, 10);
+                if (!isNaN(v) && v > 0) total += v;
+            });
+            document.getElementById('marche-total').innerText = format(total);
+        }
+        document.querySelectorAll('.marche-amount').forEach(function (i) {
+            i.addEventListener('input', recompute);
+        });
+    })();
+</script>
+{% endblock %}

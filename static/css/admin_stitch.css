@@ -1,0 +1,151 @@
+/* Stitch Admin Theme - Gilded Nocturne */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap');
+
+:root {
+    /* Main Accents */
+    --primary: #D4AF37;                 /* Gold */
+    --secondary: #f2ca50;               /* Light Gold */
+    --accent: #d4af37;                  /* Accent Gold */
+    --primary-fg: #000000;              /* Black text on Gold */
+    
+    /* Backgrounds & Surfaces */
+    --body-bg: #131313;                 /* Deep Charcoal */
+    --body-fg: #e5e2e1;                 /* Off-white */
+    --body-quiet-color: #99907c;        /* Muted Gold */
+    --body-medium-color: #bfa170;
+    --body-loud-color: #ffffff;
+    
+    /* Header */
+    --header-bg: #1a1a1a;               /* Darker Headerbg */
+    --header-color: #D4AF37;            /* Gold Header */
+    --header-link-color: #e5e2e1;
+    --header-branding-color: #D4AF37;
+
+    /* Breadcrumbs */
+    --breadcrumbs-bg: #0e0e0e;
+    --breadcrumbs-fg: #99907c;
+    --breadcrumbs-link-fg: #D4AF37;
+
+    /* Links */
+    --link-fg: #D4AF37;
+    --link-hover-color: #f2ca50;
+    --link-selected-fg: #D4AF37;
+    
+    /* Borders & Lines */
+    --border-color: rgba(212, 175, 55, 0.2);
+    --hairline-color: rgba(212, 175, 55, 0.1);
+    
+    /* Selection & Highlighting */
+    --darkened-bg: #0e0e0e;
+    --selected-bg: rgba(212, 175, 55, 0.15);
+    --selected-row: rgba(212, 175, 55, 0.08);
+
+    /* Buttons */
+    --button-bg: #D4AF37;
+    --button-fg: #000;
+    --button-hover-bg: #f2ca50;
+    
+    --default-button-bg: #2a2a2a;
+    --default-button-fg: #D4AF37;
+    --default-button-hover-bg: #3a3a3a;
+
+    /* Forms */
+    --form-bg: #1a1a1a;
+
+    /* Typography */
+    --font-family-primary: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Global Adjustments */
+body {
+    background-color: var(--body-bg) !important;
+    color: var(--body-fg) !important;
+}
+
+#header {
+    background: var(--header-bg) !important;
+    color: var(--header-color) !important;
+    border-bottom: 2px solid var(--primary) !important;
+    padding: 15px 40px !important;
+}
+
+#branding h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--header-branding-color) !important;
+    letter-spacing: 1px;
+}
+
+#content-main {
+    background-color: var(--body-bg) !important;
+}
+
+.module {
+    background: #1a1a1a !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 8px !important;
+    overflow: hidden;
+}
+
+.module h2, .module caption, .inline-group h2 {
+    background: var(--darkened-bg) !important;
+    color: var(--primary) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* Tables */
+table thead th {
+    background: #201f1f !important;
+    color: var(--primary) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+table tr.item-selected {
+    background-color: var(--selected-row) !important;
+}
+
+/* Sidebar */
+#nav-sidebar {
+    background: var(--darkened-bg) !important;
+    border-right: 1px solid var(--border-color) !important;
+}
+
+.nav-sidebar-section > a {
+    color: var(--primary) !important;
+    background: rgba(212, 175, 55, 0.05) !important;
+}
+
+/* Inputs */
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=tel], textarea, select {
+    background: #0e0e0e !important;
+    color: #fff !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 4px !important;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2) !important;
+}
+
+/* Button overrides for extra classiness */
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    border-radius: 4px !important;
+    text-transform: uppercase !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px !important;
+    transition: all 0.3s ease !important;
+}
+
+.button:hover, input[type=submit]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+}
+
+/* Breadcrumbs */
+.breadcrumbs {
+    background: var(--darkened-bg) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+}

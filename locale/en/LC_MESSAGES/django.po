@@ -1,0 +1,51 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Saveurs du Paradis\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-04 01:15+0100\n"
+"PO-Revision-Date: 2026-04-04 01:20+0100\n"
+"Last-Translator: Antigravity\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Accueil"
+msgstr "Home"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Réserver"
+msgstr "Book a Table"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Ma Commande"
+msgstr "My Order"
+
+msgid "Bienvenue,"
+msgstr "Welcome,"
+
+msgid "Mon Espace Client"
+msgstr "My Client Area"
+
+msgid "Mes Réservations"
+msgstr "My Reservations"
+
+msgid "Mes Commandes"
+msgstr "My Orders"
+
+msgid "Voir le Menu"
+msgstr "See Menu"
+
+msgid "L'Excellence Culinaire"
+msgstr "Culinary Excellence"
+
+msgid "Vous ne pouvez pas réserver dans le passé."
+msgstr "You cannot book a table in the past."
+
+msgid "Votre réservation a été enregistrée avec succès !"
+msgstr "Your reservation has been recorded successfully!"

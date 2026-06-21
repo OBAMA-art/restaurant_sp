@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Comment ça marche" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3 simple-mode">
+    <div class="col-lg-8 col-md-10">
+
+        <div class="text-center mb-4">
+            <h1 class="display-6 font-serif text-gold mb-1">❓ {% trans "Comment ça marche ?" %}</h1>
+            <p class="text-white-50 small mb-0">{% trans "Tout est expliqué simplement. Prends ton temps." %}</p>
+        </div>
+
+        <!-- En bref -->
+        <div class="card card-premium border-0 bg-dark text-white p-4 mb-4">
+            <h5 class="text-gold mb-2">💡 {% trans "En bref" %}</h5>
+            <p class="text-white-50 mb-0" style="line-height:1.7;">
+                {% trans "Cette application t'aide à savoir une seule chose, mais la plus importante : COMBIEN TU GAGNES." %}
+                {% trans "Tu notes ce que tu dépenses au marché, et ce que tu vends. L'application calcule ton bénéfice toute seule. C'est tout — pas besoin d'être forte en calcul ni en informatique." %}
+            </p>
+        </div>
+
+        <!-- Les 4 gestes -->
+        <h5 class="text-gold mb-3">📋 {% trans "Tes 4 gestes" %}</h5>
+
+        <div class="card card-premium border-0 bg-dark text-white p-3 mb-2 d-flex flex-row align-items-start gap-3">
+            <span class="step-num">1</span>
+            <div>
+                <div class="fw-bold text-white">🛒 {% trans "Au retour du marché" %}</div>
+                <div class="text-white-50" style="line-height:1.6;">{% trans "Appuie sur « Démarrer un marché » (tu peux choisir la date du jour où tu as fait les courses). Ensuite, sur le bouton « Faire le marché » : touche chaque ingrédient et tape ce que tu as payé." %}</div>
+            </div>
+        </div>
+
+        <div class="card card-premium border-0 bg-dark text-white p-3 mb-2 d-flex flex-row align-items-start gap-3">
+            <span class="step-num">2</span>
+            <div>
+                <div class="fw-bold text-white">🛵 {% trans "À chaque livraison" %}</div>
+                <div class="text-white-50" style="line-height:1.6;">{% trans "Appuie sur « Enregistrer une vente » : la date, le montant, et le nom du client si tu veux. Une livraison = une ligne." %}</div>
+            </div>
+        </div>
+
+        <div class="card card-premium border-0 bg-dark text-white p-3 mb-2 d-flex flex-row align-items-start gap-3">
+            <span class="step-num">3</span>
+            <div>
+                <div class="fw-bold text-white">📊 {% trans "Quand tu veux" %}</div>
+                <div class="text-white-50" style="line-height:1.6;">{% trans "Ouvre « Marché ». Tu vois combien tu as déjà remboursé ton marché, et combien tu commences à gagner." %}</div>
+            </div>
+        </div>
+
+        <div class="card card-premium border-0 bg-dark text-white p-3 mb-4 d-flex flex-row align-items-start gap-3">
+            <span class="step-num">4</span>
+            <div>
+                <div class="fw-bold text-white">🏁 {% trans "Quand les ingrédients sont finis" %}</div>
+                <div class="text-white-50" style="line-height:1.6;">{% trans "Appuie sur « Clôturer le marché » : dis ce qu'il te reste de chaque ingrédient, et ton bénéfice s'affiche. Le reste démarre ton prochain marché." %}</div>
+            </div>
+        </div>
+
+        <!-- FAQ -->
+        <h5 class="text-gold mb-3">🙋 {% trans "Questions fréquentes" %}</h5>
+        <div class="faq mb-4">
+
+            <details>
+                <summary>{% trans "Faut-il un ordinateur ?" %}</summary>
+                <div class="faq-answer">{% trans "Non. Ton téléphone suffit. Les boutons sont gros et faciles à toucher." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Par où je commence ?" %}</summary>
+                <div class="faq-answer">{% trans "Va dans « Marché », puis « Démarrer un marché ». L'écran pour noter tes achats s'ouvre tout seul. Plus tard, tu y reviens avec le bouton « Faire le marché »." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Comment je note ce que j'ai acheté au marché ?" %}</summary>
+                <div class="faq-answer">{% trans "Dans « Faire le marché », touche un ingrédient (poisson, tomate…) et tape simplement la somme que tu as dépensée dessus. Tu n'as PAS besoin de peser ni de compter en kilos — juste l'argent. Le total se calcule tout seul." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Je suis retournée au marché en cours de semaine, je rachète ?" %}</summary>
+                <div class="faq-answer">{% trans "Pas besoin de démarrer un nouveau marché. Sur « Marché », appuie de nouveau sur « Faire le marché » : tes nouveaux achats s'ajoutent au marché en cours." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Comment j'enregistre une vente / livraison ?" %}</summary>
+                <div class="faq-answer">{% trans "Dans « Marché », appuie sur le gros bouton « 🛵 Enregistrer une vente ». Mets la date, le montant, et le nom du client si tu veux. Après avoir enregistré, l'écran reste ouvert pour saisir la livraison suivante rapidement." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Je peux entrer ce que j'ai fait AVANT d'avoir l'application ?" %}</summary>
+                <div class="faq-answer">{% trans "Oui ! Quand tu démarres un marché, tu peux choisir une date passée (par exemple lundi dernier). Et pour chaque vente, tu peux aussi changer la date. Tu peux donc recopier ton carnet de notes tranquillement." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Comment je sais combien je gagne ?" %}</summary>
+                <div class="faq-answer">
+                    {% trans "Sur le tableau de bord « Marché », il y a une barre. Tant que ton marché n'est pas remboursé, tu vois « Encore à rembourser » en orange. Quand tes ventes dépassent ce que tu as dépensé, ça passe au vert : « Bénéfice (au moins) »." %}
+                    {% trans "On dit « au moins » parce que, tant que tu n'as pas clôturé, l'application ne compte que ce que tu as déjà vendu et ne déduit pas encore ce qu'il te reste d'ingrédients — ton vrai bénéfice est souvent plus haut." %}
+                    {% trans "Exemple : marché 50 000, tu vends 90 000 → tu as remboursé tes 50 000 et tu gagnes au moins 40 000. Le montant exact s'affiche quand tu clôtures." %}
+                </div>
+            </details>
+
+            <details>
+                <summary>{% trans "C'est quoi « clôturer » et le « reste » ?" %}</summary>
+                <div class="faq-answer">{% trans "Quand tes ingrédients sont finis (ou que tu veux faire le point), tu « clôtures » le marché. Pour chaque ingrédient, l'application te demande ce qu'il t'en reste, en argent. Si l'ingrédient est complètement fini, laisse simplement la case vide. Ainsi le bénéfice est juste : on ne compte que les ingrédients vraiment utilisés. Le reste n'est pas perdu : il sert pour ton prochain marché." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Après avoir clôturé, où je revois mon bénéfice ?" %}</summary>
+                <div class="faq-answer">{% trans "Tout en bas de l'écran « Marché », dans « Marchés précédents », tu retrouves chaque marché terminé avec son bénéfice. Et ce qu'il te restait d'ingrédients est repris tout seul au début du marché suivant (ligne « Reste du marché précédent »)." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "J'ai fait une faute en tapant. Comment je corrige ?" %}</summary>
+                <div class="faq-answer">{% trans "Pour corriger une VENTE : touche-la dans la liste « Dernières ventes » → tu peux changer la date, le montant ou le client, ou la supprimer. Pour corriger un ACHAT : touche-le dans « Ce que j'ai acheté » → tu peux corriger le nom de l'ingrédient ou la somme, ou le supprimer. Rien n'est définitif tant que le marché n'est pas clôturé." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "C'est quoi la « Liste de courses » ?" %}</summary>
+                <div class="faq-answer">{% trans "C'est un simple pense-bête, sans aucun calcul. Tu notes ce qu'il te faut acheter (« tomate », « huile »…), et tu touches l'article quand c'est fait (il se barre). Ça t'évite d'oublier au marché." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Est-ce que ça marche sans internet ?" %}</summary>
+                <div class="faq-answer">
+                    {% trans "Oui. Même sans réseau, tu peux enregistrer tes ventes, consulter ton marché et corriger une vente. Tout est gardé sur ton téléphone : en haut de l'écran, « 🕓 X en attente » te montre ce qui n'est pas encore envoyé." %}
+                    {% trans "Dès que le réseau revient, l'application envoie tout automatiquement (un message « envoyé » s'affiche). Tu n'as rien de spécial à faire ; si tu veux forcer, il y a un bouton « Envoyer maintenant »." %}
+                    {% trans "Une seule règle : avant de CLÔTURER un marché, attends que tout soit envoyé (l'application te prévient s'il reste des choses en attente). Ainsi rien n'est perdu et tout compte dans le bon marché." %}
+                </div>
+            </details>
+
+            <details>
+                <summary>{% trans "Est-ce que mes chiffres sont privés ?" %}</summary>
+                <div class="faq-answer">{% trans "L'application est réservée à l'équipe : il faut se connecter avec un mot de passe, et un client qui commande un plat ne voit jamais ces chiffres. Si plusieurs personnes de la maison ont un accès, elles travaillent toutes sur le MÊME marché et les mêmes ventes — c'est voulu, pour tenir la même caisse ensemble." %}</div>
+            </details>
+
+            <details>
+                <summary>{% trans "Si je n'ai pas encore tout vendu, mon bénéfice est-il juste ?" %}</summary>
+                <div class="faq-answer">{% trans "Tant que ton marché est en cours, le chiffre « Bénéfice (au moins) » est prudent : il ne compte que ce que tu as déjà vendu et ne déduit pas encore tes restes d'ingrédients. Le bénéfice EXACT (souvent plus haut) se lit quand tu clôtures. C'est normal : on connaît son vrai gain à la fin." %}</div>
+            </details>
+
+        </div>
+
+        <div class="card card-premium border-0 bg-dark text-white text-center p-4 mb-3">
+            <p class="text-white-50 mb-2">{% trans "Tu peux te tromper, essayer, recommencer : rien n'est cassé. Vas-y à ton rythme." %} 🌸</p>
+            <a href="{% url 'marche_dashboard' %}" class="btn btn-gold btn-touch">🧺 {% trans "Aller à mon marché" %}</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .step-num {
+        flex: 0 0 auto;
+        width: 38px; height: 38px;
+        border-radius: 50%;
+        background: var(--gold-primary);
+        color: #000;
+        font-weight: 700;
+        font-size: 1.2rem;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .faq details {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(212,175,55,0.18);
+        border-radius: 12px;
+        margin-bottom: 10px;
+    }
+    .faq summary {
+        padding: 1rem 1.1rem;
+        font-weight: 600;
+        font-size: 1.05rem;
+        color: #fff;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; color: var(--gold-primary); font-size: 1.5rem; line-height: 1; }
+    .faq details[open] summary::after { content: '\2212'; }
+    .faq .faq-answer { padding: 0 1.1rem 1.1rem; color: rgba(255,255,255,0.65); line-height: 1.75; }
+</style>
+{% endblock %}

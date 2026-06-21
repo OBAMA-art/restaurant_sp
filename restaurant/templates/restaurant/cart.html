@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "Ma Commande" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-10" data-aos="zoom-in">
+        <div class="card card-premium p-4 shadow-lg border-0 bg-dark text-white">
+            <div class="card-body p-lg-5">
+                <div class="text-center mb-5">
+                    <h1 class="display-4 font-serif text-gold">{% trans "Ma Commande" %} 🛒</h1>
+                    <div class="mx-auto bg-gold-primary" style="height: 2px; width: 80px;"></div>
+                </div>
+
+                {% if cart %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-borderless align-middle mb-0">
+                        <thead class="border-bottom border-secondary text-gold text-uppercase small letter-spacing-1">
+                            <tr>
+                                <th class="py-3">Article</th>
+                                <th class="py-3">Prix Unitaire</th>
+                                <th class="py-3 text-center">Quantité</th>
+                                <th class="py-3 text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-white-50">
+                            {% for id, item in cart.items %}
+                            <tr class="border-bottom border-gold-transparent">
+                                <td class="py-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="p-2 border border-gold-transparent rounded-3 me-3">
+                                            🍲
+                                        </div>
+                                        <span class="fw-bold text-white fs-5">{{ item.name }}</span>
+                                    </div>
+                                </td>
+                                <td class="py-4">{{ item.price }} FCFA</td>
+                                <td class="py-4 text-center">
+                                    <span class="badge bg-gold-primary text-black px-3 py-2 rounded-pill">{{ item.quantity }}</span>
+                                </td>
+                                <td class="py-4 text-end fw-bold text-white fs-5">{{ item.total_price }} FCFA</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="pt-5 text-end text-white fs-4 font-serif">Total à régler :</td>
+                                <td class="pt-5 text-end">
+                                    <span class="text-gold display-6 fw-bold border-bottom border-gold border-3 pb-1">
+                                        {{ total }} FCFA
+                                    </span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-5 pb-3">
+                    <a href="{% url 'menu' %}" class="btn btn-outline-gold px-4 py-3 order-2 order-md-1">
+                        <i class="bi bi-arrow-left me-2"></i> AJOUTER D'AUTRES PLATS
+                    </a>
+                    <a href="{% url 'checkout' %}" class="btn btn-gold px-5 py-3 order-1 order-md-2 fw-bold letter-spacing-1 shadow-lg transform-hover">
+                        PASSER À LA CAISSE <i class="bi bi-lock-fill ms-2"></i>
+                    </a>
+                </div>
+
+                {% else %}
+                <div class="text-center py-5" data-aos="fade-up">
+                    <div class="opacity-25 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="currentColor" class="bi bi-cart-x text-white" viewBox="0 0 16 16">
+                            <path d="M7.354 5.646a.5.5 0 1 0-.708.708L7.793 7.5 6.646 8.646a.5.5 0 1 0 .708.708L8.5 8.207l1.146 1.147a.5.5 0 0 0 .708-.708L9.207 7.5l1.147-1.146a.5.5 0 0 0-.708-.708L8.5 6.793 7.354 5.646z"/>
+                            <path d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1H.5zm3.915 10L3.102 4h10.796l-1.313 7h-8.17zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                        </svg>
+                    </div>
+                    <p class="lead text-white-50 mb-4">Votre panier est vide. Laissez-vous tenter par nos délices.</p>
+                    <a href="{% url 'menu' %}" class="btn btn-gold btn-lg px-5">DÉCOUVRIR LA CARTE</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-gold-transparent { border-color: rgba(212, 175, 55, 0.15) !important; }
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .transform-hover:hover { transform: translateY(-3px); }
+</style>
+{% endblock %}

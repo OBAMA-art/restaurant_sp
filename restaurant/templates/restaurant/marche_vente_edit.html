@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load i18n l10n %}
+
+{% block title %}{% trans "Modifier une vente" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3 simple-mode">
+    <div class="col-lg-7 col-md-9">
+
+        <div class="text-center mb-4">
+            <h1 class="display-6 font-serif text-gold mb-1">✏️ {% trans "Modifier la vente" %}</h1>
+            <p class="text-white-50 small mb-0">{% trans "Corrige une faute de saisie, ou supprime la ligne." %}</p>
+        </div>
+
+        <form method="post" action="{% url 'marche_vente_edit' vente.id %}" class="card card-premium border-0 bg-dark text-white p-4 mb-3">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label text-gold small text-uppercase fw-bold" for="date">{% trans "Date" %}</label>
+                <input type="date" name="date" id="date" value="{{ vente.date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
+                    class="form-control bg-black text-white border-gold-transparent">
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-gold small text-uppercase fw-bold" for="amount">{% trans "Montant" %}</label>
+                <div class="input-group">
+                    <input type="number" inputmode="numeric" min="1" step="1" name="amount" id="amount" required
+                        value="{{ vente.amount|unlocalize }}"
+                        class="form-control bg-black text-white border-gold-transparent text-end fs-5">
+                    <span class="input-group-text bg-black text-white-50 border-gold-transparent">FCFA</span>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-gold small text-uppercase fw-bold" for="client">{% trans "Client" %} <span class="text-white-50">({% trans "optionnel" %})</span></label>
+                <input type="text" name="client" id="client" value="{{ vente.client }}"
+                    class="form-control bg-black text-white border-gold-transparent">
+            </div>
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-gold btn-touch">✓ {% trans "Enregistrer les modifications" %}</button>
+            </div>
+        </form>
+
+        <!-- Suppression (formulaire séparé) -->
+        <form method="post" action="{% url 'marche_vente_delete' vente.id %}"
+              onsubmit="return confirm('{% trans "Supprimer cette vente ?" %}');" class="d-grid mb-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-touch">🗑️ {% trans "Supprimer cette vente" %}</button>
+        </form>
+        <div class="d-grid">
+            <a href="{% url 'marche_vente_add' %}" class="btn btn-link text-gold-muted">{% trans "Retour" %}</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-gold-transparent { border-color: rgba(212,175,55,0.25) !important; }
+    .text-gold-muted { color: rgba(212,175,55,0.7); }
+</style>
+{% endblock %}

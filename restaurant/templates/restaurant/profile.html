@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Mon Espace Client" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row pt-4" data-aos="fade-up">
+    <div class="col-12 text-center mb-5">
+        <h1 class="display-4 fw-bold text-gold">{% trans "Bienvenue," %} {{ user.username }}</h1>
+        <p class="lead text-white-50">{% trans "Suivez vos commandes et réservations en temps réel." %}</p>
+    </div>
+
+    <!-- Section Réservations -->
+    <div class="col-lg-6 mb-5">
+        <div class="card bg-dark border-gold rounded-4 shadow-lg h-100">
+            <div class="card-header border-gold bg-transparent p-4">
+                <h3 class="text-gold mb-0"><i class="fas fa-calendar-check me-2"></i> {% trans "Mes Réservations" %}</h3>
+            </div>
+            <div class="card-body p-4 text-white">
+                {% if reservations %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover border-transparent">
+                        <thead class="text-gold-primary">
+                            <tr>
+                                <th>{% trans "Date" %}</th>
+                                <th>{% trans "Heure" %}</th>
+                                <th>{% trans "Table" %}</th>
+                                <th>{% trans "Statut" %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for res in reservations %}
+                            <tr>
+                                <td>{{ res.date }}</td>
+                                <td>{{ res.time }}</td>
+                                <td>Table {{ res.table.number }}</td>
+                                <td>
+                                    <span class="badge {% if res.status == 'CONFIRMED' %}bg-success{% elif res.status == 'CANCELLED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                        {{ res.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted italic">{% trans "Vous n'avez pas encore de réservations." %}</p>
+                <a href="{% url 'book_table' %}" class="btn btn-outline-gold btn-sm">{% trans "Réserver maintenant" %}</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Commandes -->
+    <div class="col-lg-6 mb-5">
+        <div class="card bg-dark border-gold rounded-4 shadow-lg h-100">
+            <div class="card-header border-gold bg-transparent p-4">
+                <h3 class="text-gold mb-0"><i class="fas fa-utensils me-2"></i> {% trans "Mes Commandes" %}</h3>
+            </div>
+            <div class="card-body p-4 text-white">
+                {% if orders %}
+                <div class="accordion accordion-flush bg-transparent" id="ordersAccordion">
+                    {% for order in orders %}
+                    <div class="accordion-item bg-transparent border-bottom border-secondary">
+                        <h2 class="accordion-header" id="heading{{ order.id }}">
+                            <button class="accordion-button collapsed bg-transparent text-white border-0 py-3 px-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#order{{ order.id }}">
+                                <div class="d-flex justify-content-between w-100 pe-3 align-items-center">
+                                    <span>
+                                        <strong>{% trans "Commande" %} #{{ order.id }}</strong> 
+                                        <small class="text-muted ms-2">{{ order.created_at|date:"d/m/Y H:i" }}</small>
+                                    </span>
+                                    <span class="badge {% if order.status == 'PAID' %}bg-success{% elif order.status == 'READY' %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="order{{ order.id }}" class="accordion-collapse collapse" data-bs-parent="#ordersAccordion">
+                            <div class="accordion-body px-0 py-3">
+                                <ul class="list-unstyled mb-0">
+                                    {% for item in order.items.all %}
+                                    <li class="d-flex justify-content-between mb-2 opacity-75">
+                                        <span>{{ item.quantity }}x {{ item.menu_item.name }}</span>
+                                        <span>{{ item.price_at_purchase }} FCFA</span>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                                <div class="border-top border-secondary mt-2 pt-2 d-flex justify-content-between">
+                                    <span class="text-gold fw-bold">Total</span>
+                                    <span class="text-gold fw-bold">{{ order.total_price }} FCFA</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted italic">{% trans "Aucune commande passée." %}</p>
+                <a href="{% url 'menu' %}" class="btn btn-outline-gold btn-sm">{% trans "Voir le Menu" %}</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .accordion-button::after {
+        filter: invert(1) brightness(2); /* White arrow */
+    }
+    .accordion-button:not(.collapsed) {
+        color: var(--gold-primary);
+    }
+</style>
+{% endblock %}

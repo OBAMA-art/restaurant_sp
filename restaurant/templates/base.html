@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+{% load i18n %}
+{% load static %}
+<html lang="{{ LANGUAGE_CODE }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#c5a059">
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <title>{% block title %}Saveurs du Paradis | {% trans "L'Excellence Culinaire" %}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Outfit:wght@300;400;600;700&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="{% static 'restaurant/css/premium.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="{% static 'restaurant/js/offline.js' %}"></script>
+</head>
+
+<body>
+    <div id="offline-banner" style="display:none; background:#7a1f1f; color:#fff; text-align:center; padding:8px 12px; font-size:0.9rem; font-weight:600;">
+        🔴 {% trans "Hors ligne — tes saisies seront envoyées au retour du réseau." %}
+    </div>
+    <div id="pending-banner" style="display:none; background:#5a4a12; color:#ffe9a8; text-align:center; padding:6px 12px; font-size:0.85rem;">
+        🕓 <span id="pending-count">0</span> {% trans "vente(s) en attente d'envoi" %}
+    </div>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top navbar-premium">
+        <div class="container">
+            <a class="navbar-brand text-gold fs-3 fw-bold" href="{% url 'home' %}">SAVEURS DU PARADIS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'home' %}">{% trans "Accueil" %}</a></li>
+                    {% if not user.is_staff %}
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'menu' %}">{% trans "Menu" %}</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="{% url 'book_table' %}">{% trans "Réserver" %}</a></li>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link px-3 text-gold" href="{% url 'profile_view' %}"><i class="fas fa-user-circle"></i> {% trans "Profil" %}</a></li>
+                    {% endif %}
+
+                    {% if not user.is_staff %}
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link btn btn-outline-gold px-4 py-2" href="{% url 'view_cart' %}">
+                            🛒 {% trans "Ma Commande" %}
+                        </a>
+                    </li>
+
+                    <li class="nav-item dropdown ms-lg-4">
+                        <a class="nav-link dropdown-toggle text-gold" href="#" id="langDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            🌐 {{ LANGUAGE_CODE|upper }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end bg-dark border-gold shadow-lg"
+                            aria-labelledby="langDropdown">
+                            <li>
+                                <form action="{% url 'set_language' %}" method="post">
+                                    {% csrf_token %}
+                                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                                    <button name="language" value="fr"
+                                        class="dropdown-item text-white bg-transparent border-0 py-2">Français</button>
+                                    <button name="language" value="en"
+                                        class="dropdown-item text-white bg-transparent border-0 py-2">English</button>
+                                    <button name="language" value="es"
+                                        class="dropdown-item text-white bg-transparent border-0 py-2">Español</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    {% endif %}
+
+                    {% if user.is_staff %}
+                    <li class="nav-item ms-lg-3">
+                        <a class="nav-link text-gold fw-bold border border-gold rounded-3 px-3 animate-pulse"
+                            href="{% url 'kitchen_dashboard' %}">👨‍🍳 {% trans "Cuisine" %}</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link text-gold fw-bold border border-gold rounded-3 px-3"
+                            href="{% url 'finances_dashboard' %}">📊 {% trans "Finances" %}</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link text-gold fw-bold border border-gold rounded-3 px-3"
+                            href="{% url 'marche_dashboard' %}">🧺 {% trans "Marché" %}</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link text-gold fw-bold border border-gold rounded-3 px-3"
+                            href="{% url 'courses' %}">📝 {% trans "Courses" %}</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link text-gold fw-bold border border-gold rounded-3 px-3"
+                            href="{% url 'aide' %}">❓ {% trans "Aide" %}</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% if user.is_authenticated %}
+                    <li class="nav-item ms-lg-3">
+                        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link btn btn-gold btn-sm px-3 border-0">{% trans "DÉCONNEXION" %}</button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li class="nav-item ms-lg-3">
+                        <a class="nav-link btn btn-outline-gold btn-sm px-3" href="{% url 'login' %}">{% trans "CONNEXION" %}</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="nav-link btn btn-gold btn-sm px-3 border-0" href="{% url 'register' %}">{% trans "INSCRIPTION" %}</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 min-vh-100">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="bg-dark text-white text-center py-5 mt-5 border-top border-gold">
+        <div class="container">
+            <h4 class="text-gold mb-3">SAVEURS DU PARADIS</h4>
+            <p class="text-white-50">{% trans "L'Art de la Gastronomie Camerounaise au Sommet du Luxe." %}</p>
+            <div class="mb-4">
+                <a href="#" class="text-gold mx-2 fs-4"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="text-gold mx-2 fs-4"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="text-gold mx-2 fs-4"><i class="fab fa-whatsapp"></i></a>
+            </div>
+            <p class="small text-muted">&copy; 2026 Saveurs du Paradis - Cameroun. {% trans "Le Choix de l'Excellence." %}</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        // SweetAlert2 for Django Messages
+        {% if messages %}
+            {% for message in messages %}
+                (function() {
+                    const messageTag = '{{ message.tags|escapejs }}';
+                    const messageText = '{{ message|escapejs }}';
+                    const icon = messageTag === 'error' ? 'error' : messageTag === 'success' ? 'success' : 'info';
+                    const title = messageTag.charAt(0).toUpperCase() + messageTag.slice(1);
+
+                    Swal.fire({
+                        icon: icon,
+                        title: title,
+                        text: messageText,
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 4000,
+                        timerProgressBar: true,
+                        background: '#1a1a1a',
+                        color: '#fff',
+                        iconColor: '#c5a059'
+                    });
+                })();
+            {% endfor %}
+        {% endif %}
+
+        // Service Worker (servi depuis la racine -> portée '/', contrôle /marche/, /courses/…)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('{% url "service_worker" %}', { scope: '/' })
+                    .then(reg => console.log('SW Registered!', reg))
+                    .catch(err => console.log('SW Registration failed:', err));
+            });
+        }
+
+        // Indicateur en ligne / hors ligne
+        (function () {
+            const banner = document.getElementById('offline-banner');
+            function update() { if (banner) banner.style.display = navigator.onLine ? 'none' : 'block'; }
+            window.addEventListener('online', update);
+            window.addEventListener('offline', update);
+            update();
+        })();
+
+        // Compteur des changements hors ligne en attente (ventes + corrections)
+        window.SPRefreshPending = function () {
+            const n = (window.SPOffline ? SPOffline.pendingTotal() : 0);
+            const b = document.getElementById('pending-banner');
+            const c = document.getElementById('pending-count');
+            if (c) c.textContent = n;
+            if (b) b.style.display = n > 0 ? 'block' : 'none';
+        };
+        SPRefreshPending();
+
+        // Synchroniser dès que le réseau est là : nouvelles ventes + corrections/suppressions
+        window.SPSync = function () {
+            if (!window.SPOffline || !navigator.onLine || SPOffline.pendingTotal() === 0) return;
+            SPOffline.syncAll().then(function (res) {
+                const n = (res.ventes || 0) + (res.ops || 0);
+                const remaining = SPOffline.pendingTotal();
+                SPRefreshPending();
+                if (window.SPRenderPendingVentes) SPRenderPendingVentes();
+                if (n > 0 && window.Swal) {
+                    Swal.fire({
+                        icon: 'success', title: n + ' modification(s) envoyée(s)', toast: true, position: 'top-end',
+                        timer: 2500, showConfirmButton: false, background: '#1a1a1a', color: '#fff', iconColor: '#c5a059'
+                    });
+                }
+                // Envoi incomplet (échec réseau/serveur en cours de route) : on prévient.
+                if (remaining > 0 && window.Swal) {
+                    Swal.fire({
+                        icon: 'warning', title: 'Envoi incomplet',
+                        text: remaining + ' en attente — réessaie au retour du réseau.',
+                        toast: true, position: 'top-end', timer: 4000, showConfirmButton: false,
+                        background: '#1a1a1a', color: '#fff', iconColor: '#e0a800'
+                    });
+                }
+                // Tableau de bord : recharger pour l'état serveur réel SEULEMENT si tout est passé.
+                if (n > 0 && remaining === 0 && document.getElementById('thermo-line')) {
+                    setTimeout(function () { location.reload(); }, 1600);
+                }
+            });
+        };
+        window.addEventListener('online', SPSync);
+        SPSync();
+    </script>
+</body>
+
+</html>

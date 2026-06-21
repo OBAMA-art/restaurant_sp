@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Finances" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row pt-4">
+    <div class="col-12 mb-4">
+        <h1 class="display-4 font-serif text-gold mb-0"><i class="fas fa-chart-line me-2"></i>{% trans "Tableau de Bord" %} <span class="text-white">{% trans "Finances" %}</span></h1>
+        <p class="text-white-50 mt-2">{% trans "Chiffre d'affaires, coûts et marges — hors commandes annulées." %}</p>
+    </div>
+
+    <!-- KPI principaux -->
+    <div class="col-md-6 col-xl-3 mb-4">
+        <div class="card card-premium kpi h-100 border-0 p-4">
+            <span class="kpi-label">{% trans "Chiffre d'affaires" %}</span>
+            <span class="kpi-value text-gold">{{ revenue|floatformat:0 }} <small>FCFA</small></span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3 mb-4">
+        <div class="card card-premium kpi h-100 border-0 p-4">
+            <span class="kpi-label">{% trans "Coût des ventes" %}</span>
+            <span class="kpi-value text-white">{{ cost|floatformat:0 }} <small>FCFA</small></span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3 mb-4">
+        <div class="card card-premium kpi h-100 border-0 p-4">
+            <span class="kpi-label">{% trans "Bénéfice" %}</span>
+            <span class="kpi-value {% if profit >= 0 %}text-success{% else %}text-danger{% endif %}">{{ profit|floatformat:0 }} <small>FCFA</small></span>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3 mb-4">
+        <div class="card card-premium kpi h-100 border-0 p-4">
+            <span class="kpi-label">{% trans "Marge" %}</span>
+            <span class="kpi-value text-gold">{{ margin_pct|floatformat:1 }} <small>%</small></span>
+        </div>
+    </div>
+
+    <!-- KPI secondaires -->
+    <div class="col-md-4 mb-4">
+        <div class="card card-premium kpi-sm h-100 border-0 p-4">
+            <span class="kpi-label">{% trans "Panier moyen" %}</span>
+            <span class="kpi-value-sm text-white">{{ avg_basket|floatformat:0 }} <small>FCFA</small></span>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card card-premium kpi-sm h-100 border-0 p-4">
+            <span class="kpi-label">{% trans "Commandes (hors annulées)" %}</span>
+            <span class="kpi-value-sm text-white">{{ order_count }}</span>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card card-premium kpi-sm h-100 border-0 p-4">
+            <span class="kpi-label">{% trans "CA aujourd'hui" %}</span>
+            <span class="kpi-value-sm text-gold">{{ revenue_today|floatformat:0 }} <small>FCFA</small></span>
+        </div>
+    </div>
+
+    <!-- Graphe 30 jours -->
+    <div class="col-lg-8 mb-4">
+        <div class="card card-premium h-100 border-0 p-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-4">
+                <h5 class="text-gold mb-0">{% trans "Chiffre d'affaires — 30 derniers jours" %}</h5>
+                <span class="text-white-50 small">{% trans "7 j" %}: <span class="text-gold">{{ revenue_7d|floatformat:0 }}</span> · {% trans "30 j" %}: <span class="text-gold">{{ revenue_30d|floatformat:0 }}</span> FCFA</span>
+            </div>
+            <div class="chart">
+                {% for bar in chart %}
+                    <div class="chart-bar" title="{{ bar.date|date:'d/m/Y' }} : {{ bar.rev|floatformat:0 }} FCFA">
+                        <div class="chart-fill" style="height: {{ bar.pct }}%;"></div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Répartition par statut -->
+    <div class="col-lg-4 mb-4">
+        <div class="card card-premium h-100 border-0 p-4">
+            <h5 class="text-gold mb-4">{% trans "Commandes par statut" %}</h5>
+            {% for s in status_counts %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-gold-transparent">
+                    <span class="text-white-50">{{ s.label }}</span>
+                    <span class="badge bg-soft-gold text-gold px-3 py-2">{{ s.count }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Top plats -->
+    <div class="col-12 mb-5">
+        <div class="card card-premium border-0 p-4">
+            <h5 class="text-gold mb-4">{% trans "Plats les plus rentables" %}</h5>
+            {% if top_dishes %}
+            <div class="table-responsive">
+                <table class="table table-dark table-borderless align-middle mb-0">
+                    <thead class="text-gold text-uppercase small border-bottom border-gold-transparent">
+                        <tr>
+                            <th>{% trans "Plat" %}</th>
+                            <th class="text-center">{% trans "Vendus" %}</th>
+                            <th class="text-end">{% trans "CA" %}</th>
+                            <th class="text-end">{% trans "Coût" %}</th>
+                            <th class="text-end">{% trans "Bénéfice" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-white-50">
+                        {% for d in top_dishes %}
+                        <tr class="border-bottom border-gold-transparent">
+                            <td class="text-white fw-bold py-3">{{ d.name }}</td>
+                            <td class="text-center">{{ d.qty }}</td>
+                            <td class="text-end text-gold">{{ d.revenue|floatformat:0 }}</td>
+                            <td class="text-end">{{ d.cost|floatformat:0 }}</td>
+                            <td class="text-end {% if d.profit >= 0 %}text-success{% else %}text-danger{% endif %}">{{ d.profit|floatformat:0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-white-50 mb-0">{% trans "Aucune vente pour le moment." %}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Marge potentielle selon le stock -->
+    <div class="col-12 mb-5">
+        <div class="card card-premium border-0 p-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <h5 class="text-gold mb-0">{% trans "Marge potentielle selon le stock actuel" %}</h5>
+                <span class="text-white-50 small">{% trans "Total projeté" %} : <span class="{% if potential_total >= 0 %}text-success{% else %}text-danger{% endif %} fw-bold">{{ potential_total|floatformat:0 }} FCFA</span></span>
+            </div>
+            <p class="text-white-50 small mb-4">{% trans "Si vous prépariez et vendiez tout ce que le stock permet de produire, par plat." %}</p>
+            {% if potential %}
+            <div class="table-responsive">
+                <table class="table table-dark table-borderless align-middle mb-0">
+                    <thead class="text-gold text-uppercase small border-bottom border-gold-transparent">
+                        <tr>
+                            <th>{% trans "Plat" %}</th>
+                            <th class="text-center">{% trans "Plats réalisables" %}</th>
+                            <th class="text-end">{% trans "Marge / plat" %}</th>
+                            <th class="text-end">{% trans "Marge potentielle" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-white-50">
+                        {% for d in potential %}
+                        <tr class="border-bottom border-gold-transparent">
+                            <td class="text-white fw-bold py-3">{{ d.name }}</td>
+                            <td class="text-center">{{ d.makeable }}</td>
+                            <td class="text-end {% if d.unit_margin >= 0 %}text-gold{% else %}text-danger{% endif %}">{{ d.unit_margin|floatformat:0 }}</td>
+                            <td class="text-end {% if d.potential_margin >= 0 %}text-success{% else %}text-danger{% endif %}">{{ d.potential_margin|floatformat:0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-white-50 mb-0">{% trans "Aucun plat avec recette et stock pour le moment." %}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .kpi-label { display: block; text-transform: uppercase; letter-spacing: 1px; font-size: 0.72rem; color: rgba(255,255,255,0.45); margin-bottom: 0.6rem; }
+    .kpi-value { display: block; font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+    .kpi-value small { font-size: 0.9rem; opacity: 0.6; font-weight: 400; }
+    .kpi-value-sm { display: block; font-size: 1.4rem; font-weight: 700; }
+    .kpi-value-sm small { font-size: 0.8rem; opacity: 0.6; font-weight: 400; }
+    .bg-soft-gold { background-color: rgba(212, 175, 55, 0.1); }
+    .border-gold-transparent { border-color: rgba(212, 175, 55, 0.12) !important; }
+
+    .chart { display: flex; align-items: flex-end; gap: 3px; height: 200px; }
+    .chart-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+    .chart-fill {
+        width: 100%; min-height: 2px; border-radius: 3px 3px 0 0;
+        background: linear-gradient(to top, rgba(212,175,55,0.4), var(--gold-primary));
+        transition: opacity 0.2s ease;
+    }
+    .chart-bar:hover .chart-fill { opacity: 0.7; }
+</style>
+{% endblock %}

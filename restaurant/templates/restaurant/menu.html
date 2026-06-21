@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "Notre Menu Gastronomique" %} - Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5 animate-up" data-aos="fade-down">
+    <h1 class="display-3 font-serif text-gold">{% trans "La Carte du" %} <span class="text-white">{% trans "Paradis" %}</span></h1>
+    <div class="mx-auto bg-gold-primary mb-3" style="height: 2px; width: 120px;"></div>
+    <p class="text-white-50 fs-5">{% trans "Une symphonie de saveurs authentiques, revisitée avec prestige." %}</p>
+</div>
+
+<!-- Filtres par catégorie -->
+<div class="d-flex flex-wrap justify-content-center gap-3 mb-5" data-aos="fade-up">
+    {% for category in categories %}
+        <a href="#cat-{{ category.id }}" class="btn btn-outline-gold rounded-pill px-4 py-2">{{ category.name }}</a>
+    {% endfor %}
+</div>
+
+<div class="row">
+    {% for category in categories %}
+        <div class="col-12 mb-5 mt-4" id="cat-{{ category.id }}" data-aos="fade-right">
+            <h2 class="text-gold border-bottom border-secondary pb-3 font-serif d-flex align-items-center">
+                <span class="me-3">✨</span> {{ category.name }}
+            </h2>
+        </div>
+        
+        <div class="row g-4 mb-5">
+            {% for item in menu_items %}
+                {% if item.category == category %}
+                    <div class="col-md-6 col-lg-4" data-aos="zoom-in-up">
+                        <div class="card card-premium h-100 position-relative {% if not item.is_in_stock %}out-of-stock{% endif %}">
+                            <!-- Image Container -->
+                            <div class="position-relative overflow-hidden" style="height: 250px;">
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}" class="card-img-top h-100 {% if not item.is_in_stock %}grayscale{% endif %}" alt="{{ item.name }}" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-dark d-flex align-items-center justify-content-center text-gold h-100">
+                                        <span class="display-3 opacity-50">🍲</span>
+                                    </div>
+                                {% endif %}
+                                
+                                <!-- Badge de prix -->
+                                <div class="position-absolute top-0 end-0 m-3">
+                                    <span class="badge bg-gold-primary text-black fw-bold px-3 py-2 rounded-pill shadow">
+                                        {{ item.price }} FCFA
+                                    </span>
+                                </div>
+
+                                <!-- Overlay Rupture de Stock -->
+                                {% if not item.is_in_stock %}
+                                    <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="background: rgba(0,0,0,0.6);">
+                                        <span class="badge bg-danger text-white px-4 py-2 fs-6 shadow-lg border border-white">RUPTURE DE STOCK</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="card-body d-flex flex-column p-4">
+                                <h4 class="card-title fw-bold text-white mb-2">{{ item.name }}</h4>
+                                <p class="card-text text-white-50 small mb-4 flex-grow-1">{{ item.description|truncatewords:20 }}</p>
+                                
+                                {% if item.is_in_stock %}
+                                    <button data-item-id="{{ item.id }}" onclick="addToCartAjax(this)" class="btn btn-gold w-100 py-3 fw-bold d-flex align-items-center justify-content-center gap-2">
+                                        <i class="bi bi-cart-plus-fill"></i>
+                                        <span>AJOUTER AU PANIER</span>
+                                    </button>
+                                {% else %}
+                                    <button disabled class="btn btn-outline-secondary w-100 py-3 fw-bold opacity-50">
+                                        INDISPONIBLE
+                                    </button>
+                                {% endif %}
+                                
+                                <!-- Premium Notification Overlay -->
+                                <div class="cart-notification position-absolute top-0 start-0 w-100 h-100 d-none flex-column align-items-center justify-content-center rounded-3" style="z-index: 10; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);">
+                                    <div class="text-gold scale-in mb-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" fill="currentColor" class="bi bi-check2-circle" viewBox="0 0 16 16">
+                                            <path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0z"/>
+                                            <path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l7-7z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="fw-bold text-gold fs-5">AJOUTÉ !</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5">
+            <p class="text-white-50 fs-4">Notre brigade s'active... Le menu arrive bientôt.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Premium Floating Cart -->
+<div id="sticky-cart-btn" class="fixed-bottom p-4 text-center d-none" style="z-index: 1000; background: linear-gradient(transparent, rgba(10,10,10,0.95));">
+    <a href="{% url 'view_cart' %}" class="btn btn-gold shadow-lg rounded-pill px-5 py-3 fw-bold d-inline-flex align-items-center gap-3 border border-dark transform-hover">
+        <span class="fs-4">🛒</span> 
+        <span>VOIR MA COMMANDE</span> 
+        <span class="badge bg-black text-gold rounded-pill px-3" id="cart-count-badge">0</span>
+    </a>
+</div>
+
+<style>
+    .bg-gold-primary { background-color: var(--gold-primary); }
+    .transform-hover { transition: transform 0.3s ease; }
+    .transform-hover:hover { transform: scale(1.05); }
+    
+    .scale-in {
+        animation: scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    @keyframes scaleIn {
+        0% { transform: scale(0); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+</style>
+
+<script>
+    function getCookie(name) {
+        const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return match ? match.pop() : '';
+    }
+
+    function addToCartAjax(button) {
+        const itemId = button.getAttribute('data-item-id');
+        const originalText = button.innerHTML;
+        button.disabled = true;
+
+        const card = button.closest('.card');
+        const notification = card.querySelector('.cart-notification');
+
+        fetch(`/cart/add-ajax/${itemId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    notification.classList.remove('d-none');
+                    notification.classList.add('d-flex');
+                    
+                    const cartBadge = document.getElementById('cart-count-badge');
+                    const stickyBtn = document.getElementById('sticky-cart-btn');
+                    
+                    cartBadge.innerText = data.total_items;
+                    stickyBtn.classList.remove('d-none');
+                    
+                    setTimeout(() => {
+                        notification.classList.remove('d-flex');
+                        notification.classList.add('d-none');
+                        button.disabled = false;
+                    }, 1200);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                button.disabled = false;
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initial cart count check
+        fetch('/cart/status/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.total_items > 0) {
+                    document.getElementById('cart-count-badge').innerText = data.total_items;
+                    document.getElementById('sticky-cart-btn').classList.remove('d-none');
+                }
+            });
+    });
+</script>
+{% endblock %}

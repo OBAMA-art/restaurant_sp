@@ -1,0 +1,12 @@
+Django==6.0.3
+pillow==12.1.1
+python-dotenv==1.2.2
+asgiref==3.11.1
+sqlparse==0.5.5
+tzdata==2025.3
+
+# Déploiement (production) — voir Procfile / Railway
+gunicorn==23.0.0
+whitenoise==6.8.2
+dj-database-url==2.3.0
+psycopg[binary]==3.2.3

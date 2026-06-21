@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Premium Hero Section -->
+<div class="position-relative overflow-hidden rounded-5 shadow-2-strong mb-5 hero-container"
+    style="min-height: 85vh; background: #000;">
+    <div id="heroCarousel" class="carousel slide carousel-fade h-100" data-bs-ride="carousel">
+        <div class="carousel-inner h-100" style="min-height: 85vh;">
+            <!-- Slide 1: Ndolé -->
+            <div class="carousel-item active h-100" data-bs-interval="6000" style="min-height: 85vh;">
+                <div class="position-absolute top-0 start-0 w-100 h-100 hero-slide"
+                    data-bg="{% static 'restaurant/images/ndole.png' %}"></div>
+                <div class="carousel-caption d-flex flex-column justify-content-center h-100 text-start pb-5 animate-up"
+                    style="z-index: 2; opacity: 1 !important;">
+                    <h1 class="display-1 fw-bold mb-3 text-gold">L'Or Vert : <br>Le Ndolé Royal</h1>
+                    <p class="lead mb-4 fs-4 text-white"
+                        style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9); max-width: 600px;">L'onctuosité légendaire du
+                        Cameroun, sublimée par nos chefs.</p>
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'menu' %}" class="btn btn-gold btn-lg shadow-lg">Découvrir le Menu</a>
+                        <a href="{% url 'book_table' %}"
+                            class="btn btn-outline-gold btn-lg text-white border-2">Réserver une Table</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Slide 2: Poisson Braisé -->
+            <div class="carousel-item h-100" data-bs-interval="6000" style="min-height: 85vh;">
+                <div class="position-absolute top-0 start-0 w-100 h-100 hero-slide"
+                    data-bg="{% static 'restaurant/images/poisson.png' %}"></div>
+                <div class="carousel-caption d-flex flex-column justify-content-center h-100 text-start pb-5 animate-up"
+                    style="z-index: 2; opacity: 1 !important;">
+                    <h1 class="display-1 fw-bold mb-3 text-gold">Le Maître du Feu</h1>
+                    <p class="lead mb-4 fs-4 text-white"
+                        style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9); max-width: 600px;">Poisson braisé aux épices de
+                        la forêt, une explosion de saveurs.</p>
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'menu' %}" class="btn btn-gold btn-lg shadow-lg">Voir nos Grillades</a>
+                        <a href="{% url 'book_table' %}"
+                            class="btn btn-outline-gold btn-lg text-white border-2">Réserver</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Slide 3: Achu -->
+            <div class="carousel-item h-100" data-bs-interval="6000" style="min-height: 85vh;">
+                <div class="position-absolute top-0 start-0 w-100 h-100 hero-slide"
+                    data-bg="{{ MEDIA_URL }}menu_images/achu-soup-recipe.jpg"></div>
+                <div class="carousel-caption d-flex flex-column justify-content-center h-100 text-start pb-5 animate-up"
+                    style="z-index: 2; opacity: 1 !important;">
+                    <h1 class="display-1 fw-bold mb-3 text-gold">La Tradition Achu</h1>
+                    <p class="lead mb-4 fs-4 text-white"
+                        style="text-shadow: 2px 2px 8px rgba(0,0,0,0.9); max-width: 600px;">Un voyage sensoriel au cœur
+                        des hauts plateaux de l'Ouest.</p>
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'menu' %}" class="btn btn-gold btn-lg shadow-lg">Commander</a>
+                        <a href="{% url 'book_table' %}"
+                            class="btn btn-outline-gold btn-lg text-white border-2">Réserver</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Controls -->
+        <div class="carousel-indicators mb-5 ms-0 justify-content-start px-5">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0"
+                class="active custom-indicator"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" class="custom-indicator"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" class="custom-indicator"></button>
+        </div>
+    </div>
+</div>
+
+<!-- Heritage Section -->
+<div class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h2 class="display-4 fw-bold mb-4 text-gold">Notre Héritage,<br>Votre <span
+                        class="text-white">Délice</span></h2>
+                <div class="border-start border-gold border-3 ps-4 mb-4">
+                    <p class="lead text-gold-primary opacity-75">
+                        Chez <strong>Saveurs du Paradis</strong>, nous ne servons pas simplement des repas; nous
+                        racontons l'histoire d'une nation à travers ses épices et ses traditions.
+                    </p>
+                </div>
+                <p class="text-white-50 mb-5">
+                    Chaque plat est une œuvre d'art, préparée avec des ingrédients frais importés directement des
+                    meilleurs terroirs du Cameroun. Venez vivre une expérience sensorielle où le luxe rencontre
+                    l'authenticité.
+                </p>
+                <a href="#" class="btn btn-gold px-5">En savoir plus sur nous</a>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0" data-aos="zoom-in" data-aos-delay="200">
+                <div class="card-premium p-1">
+                    <img src="https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&q=80&w=800"
+                        alt="Restaurant Interior" class="img-fluid rounded-4 shadow-lg grayscale-hover">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick CTA -->
+<div class="py-5 my-5 text-center bg-gold-gradient rounded-5 mx-2" data-aos="flip-up">
+    <div class="p-5">
+        <h2 class="display-5 fw-bold text-black mb-4">Envie d'une expérience culinaire inoubliable ?</h2>
+        <p class="fs-4 text-black-50 mb-5">Commandez dès maintenant ou réservez votre table pour ce soir.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'menu' %}" class="btn btn-dark btn-lg border-0 px-5 py-3 rounded-pill fw-bold">VOIR LE
+                MENU</a>
+            <a href="{% url 'book_table' %}"
+                class="btn btn-outline-dark btn-lg px-5 py-3 rounded-pill fw-bold">RÉSERVER</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-container {
+        height: 85vh;
+        background: #000;
+    }
+
+    .hero-slide {
+        background-position: center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        transition: transform 10s ease-in-out;
+        opacity: 0;
+        animation: fadeIn 1s ease forwards;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .carousel-item.active .hero-slide {
+        transform: scale(1.1);
+    }
+
+    .custom-indicator {
+        width: 50px !important;
+        height: 3px !important;
+        background-color: var(--gold-primary) !important;
+        border: none !important;
+    }
+
+    .bg-gold-gradient {
+        background: var(--gold-gradient);
+    }
+
+    .grayscale-hover {
+        filter: grayscale(30%);
+        transition: filter 0.5s ease;
+    }
+
+    .grayscale-hover:hover {
+        filter: grayscale(0%);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Set background images dynamically
+        document.querySelectorAll('.hero-slide').forEach(function (slide) {
+            const bgUrl = slide.getAttribute('data-bg');
+            if (bgUrl) {
+                // Apply gradient + image
+                slide.style.backgroundImage = 'linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.2)), url("' + bgUrl + '")';
+            }
+        });
+
+        // Force AOS refresh after 1s just in case
+        setTimeout(function () {
+            if (typeof AOS !== 'undefined') {
+                AOS.refresh();
+            }
+        }, 1000);
+    });
+</script>
+{% endblock %}

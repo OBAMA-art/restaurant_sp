@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+
+# Secrets / variables d'environnement (NE JAMAIS committer .env)
+.env
+.env.*
+!.env.example
+
+# Éditeurs et outils locaux
+.vscode/
+.idea/
+.claude/
+
+# Divers
+django-screenshot.png
+*.log

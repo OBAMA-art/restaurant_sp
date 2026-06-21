@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Liste de courses" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3 simple-mode">
+    <div class="col-lg-7 col-md-9">
+
+        <div class="text-center mb-4">
+            <h1 class="display-6 font-serif text-gold mb-1">📝 {% trans "Liste de courses" %}</h1>
+            <p class="text-white-50 small mb-0">{% trans "Note ce qu'il te faut acheter. Touche un article quand c'est fait." %}</p>
+        </div>
+
+        <form method="post" action="{% url 'courses' %}" class="card card-premium border-0 bg-dark text-white p-3 mb-3">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="text" name="label" required autofocus
+                    class="form-control bg-black text-white border-gold-transparent"
+                    placeholder="{% trans 'Ex : Tomate, Poisson, Huile…' %}">
+                <button type="submit" class="btn btn-gold fw-bold px-4">{% trans "Ajouter" %}</button>
+            </div>
+        </form>
+
+        <div class="card card-premium border-0 bg-dark text-white p-3 mb-3">
+            {% for item in items %}
+            <div class="d-flex align-items-center tap-row border-bottom border-gold-transparent">
+                <form method="post" action="{% url 'course_toggle' item.id %}" class="flex-grow-1 m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link text-decoration-none w-100 text-start p-0 d-flex align-items-center gap-2 fs-5 {% if item.is_done %}text-white-50{% else %}text-white{% endif %}">
+                        {% if item.is_done %}
+                            <i class="fas fa-check text-success"></i>
+                        {% else %}
+                            <i class="fas fa-circle text-white-50" style="font-size:0.5rem;"></i>
+                        {% endif %}
+                        <span style="{% if item.is_done %}text-decoration: line-through;{% endif %}">{{ item.label }}</span>
+                    </button>
+                </form>
+                <form method="post" action="{% url 'course_delete' item.id %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link text-white-50 p-2" aria-label="{% trans 'Supprimer' %}"><i class="fas fa-times"></i></button>
+                </form>
+            </div>
+            {% empty %}
+            <p class="text-white-50 text-center py-3 mb-0">{% trans "Ta liste est vide. Ajoute ce qu'il te faut acheter." %}</p>
+            {% endfor %}
+        </div>
+
+        {% if items %}
+        <form method="post" action="{% url 'course_clear_done' %}" class="d-grid mb-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-gold btn-touch">🧹 {% trans "Retirer les articles achetés" %}</button>
+        </form>
+        {% endif %}
+        <div class="d-grid">
+            <a href="{% url 'marche_dashboard' %}" class="btn btn-link text-gold-muted">{% trans "Retour au marché" %}</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-gold-transparent { border-color: rgba(212,175,55,0.18) !important; }
+    .text-gold-muted { color: rgba(212,175,55,0.7); }
+</style>
+{% endblock %}

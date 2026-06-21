@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Saveurs du Paradis Administration{% endblock %}
+
+{% block branding %}
+<h1 id="site-name" style="font-family: 'Playfair Display', serif; color: var(--primary) !important;">
+    <a href="{% url 'admin:index' %}" style="color: var(--primary) !important;">
+        Saveurs du Paradis <span style="color: white; font-weight: 300;">| Administration</span>
+    </a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin_stitch.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirmation de Commande | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-6 col-md-8" data-aos="zoom-in">
+        <div class="card card-premium p-4 p-md-5 shadow-lg border-0 bg-dark text-white text-center">
+            <h1 class="display-4 font-serif text-gold mb-3">L'Étape <span class="text-white">Finale</span></h1>
+            <div class="mx-auto bg-gold-primary mb-4" style="height: 2px; width: 60px;"></div>
+            <p class="lead mb-5 text-white-50">Confirmez votre emplacement pour que notre brigade puisse vous servir dans les meilleures conditions.</p>
+            
+            <form method="POST" class="text-start">
+                {% csrf_token %}
+                <div class="mb-5">
+                    <label for="table" class="form-label fw-bold text-gold mb-3 small text-uppercase letter-spacing-1">
+                        SÉLECTIONNEZ VOTRE TABLE
+                    </label>
+                    <select name="table" id="table" class="form-select form-select-lg premium-select py-3" required>
+                        <option value="" selected disabled>-- Choisissez votre table --</option>
+                        {% for table in tables %}
+                            <option value="{{ table.id }}">📍 Table {{ table.number }} ({{ table.capacity }} convives)</option>
+                        {% endfor %}
+                    </select>
+                    <div class="mt-3 p-3 rounded-3 border border-gold-transparent bg-soft-dark">
+                        <small class="text-white-50 d-flex align-items-center gap-2">
+                             Indiquez la table où vous êtes actuellement installé. Votre commande y sera servie immédiatement.
+                        </small>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-gold btn-lg w-100 py-3 fw-bold letter-spacing-1 shadow-lg transform-hover">
+                    CONFIRMER LA COMMANDE <i class="bi bi-check-all ms-2 fs-4"></i>
+                </button>
+            </form>
+            
+            <a href="{% url 'view_cart' %}" class="btn btn-link text-gold-muted mt-4 text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i> Retour au panier
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .premium-select {
+        background-color: #1A1A1A !important;
+        border: 2px solid rgba(212, 175, 55, 0.3) !important;
+        color: white !important;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+    .premium-select:focus {
+        border-color: var(--gold-primary) !important;
+        box-shadow: 0 0 15px rgba(212, 175, 55, 0.2) !important;
+    }
+    .bg-soft-dark { background-color: rgba(255,255,255,0.03); }
+    .border-gold-transparent { border-color: rgba(212, 175, 55, 0.2) !important; }
+    .text-gold-muted { color: rgba(212, 175, 55, 0.6); }
+    .text-gold-muted:hover { color: var(--gold-primary); }
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .transform-hover:hover { transform: translateY(-3px); }
+</style>
+{% endblock %}

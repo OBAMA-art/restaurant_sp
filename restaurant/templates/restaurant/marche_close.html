@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Clôturer le marché" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3 simple-mode">
+    <div class="col-lg-7 col-md-9">
+
+        <div class="text-center mb-4">
+            <h1 class="display-6 font-serif text-gold mb-1">🏁 {% trans "Clôturer le marché" %}</h1>
+            <p class="text-white-50 small mb-0">{% trans "Dis ce qu'il te reste de chaque ingrédient." %}</p>
+        </div>
+
+        <!-- Avertissement : ne pas clôturer tant que des ventes/corrections ne sont pas envoyées -->
+        <div id="close-pending-warn" class="card border-0 p-3 mb-3" style="display:none; background:#5a4a12; color:#ffe9a8;">
+            🕓 <strong><span id="close-pending-count">0</span></strong> {% trans "changement(s) pas encore envoyé(s)." %}
+            {% trans "Reconnecte-toi et attends l'envoi avant de clôturer, sinon ces ventes ne compteraient pas dans ce marché." %}
+        </div>
+
+        <div class="card card-premium border-0 bg-dark text-white p-3 mb-3 d-flex flex-row justify-content-around text-center">
+            <div>
+                <div class="text-white-50 x-small">{% trans "Acheté" %}</div>
+                <div class="fs-5 fw-bold text-white">{{ marche.cout_engage|floatformat:0 }}</div>
+            </div>
+            <div>
+                <div class="text-white-50 x-small">{% trans "Vendu" %}</div>
+                <div class="fs-5 fw-bold text-gold">{{ marche.ventes|floatformat:0 }}</div>
+            </div>
+        </div>
+
+        <form method="post"
+              data-ventes="{{ marche.ventes|floatformat:0 }}"
+              data-cout="{{ marche.cout_engage|floatformat:0 }}" id="close-form">
+            {% csrf_token %}
+
+            <div class="card card-premium border-0 bg-dark text-white p-3 mb-3">
+                {% for ligne in lignes %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-gold-transparent">
+                    <div>
+                        <div class="text-white">{{ ligne.label }}</div>
+                        <div class="text-white-50 x-small">{% trans "acheté" %} {{ ligne.achete|floatformat:0 }} FCFA</div>
+                    </div>
+                    <div class="input-group" style="max-width: 170px;">
+                        <span class="input-group-text bg-black text-white-50 border-gold-transparent small">{% trans "reste" %}</span>
+                        <input type="number" inputmode="numeric" min="0" step="1" name="reste_{{ ligne.index }}"
+                            class="form-control bg-black text-white border-gold-transparent text-end reste-amount" placeholder="0">
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-white-50 text-center py-3 mb-0">{% trans "Aucune dépense sur ce marché." %}</p>
+                {% endfor %}
+                <p class="text-white-50 x-small mt-2 mb-0">{% trans "Laisse vide si l'ingrédient est fini." %}</p>
+            </div>
+
+            <!-- Aperçu du bénéfice en direct -->
+            <div class="card card-premium border-0 bg-dark text-white text-center p-4 mb-3">
+                <div class="text-white-50 small">{% trans "Ton bénéfice sur ce marché" %}</div>
+                <div class="display-6 fw-bold" id="benefice-preview">—</div>
+                <div class="text-white-50 x-small" id="benefice-detail"></div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-gold btn-touch">🏁 {% trans "Terminer ce marché" %}</button>
+                <a href="{% url 'marche_dashboard' %}" class="btn btn-link text-gold-muted">{% trans "Retour" %}</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .border-gold-transparent { border-color: rgba(212,175,55,0.25) !important; }
+    .text-gold-muted { color: rgba(212,175,55,0.7); }
+    .x-small { font-size: 0.72rem; }
+</style>
+
+<script>
+    (function () {
+        var form = document.getElementById('close-form');
+        var ventes = parseInt((form.dataset.ventes || '').replace(/\D/g, ''), 10) || 0;
+        var cout = parseInt((form.dataset.cout || '').replace(/\D/g, ''), 10) || 0;
+        function fmt(n) { return n.toLocaleString('fr-FR'); }
+        function recompute() {
+            var reste = 0;
+            document.querySelectorAll('.reste-amount').forEach(function (i) {
+                var v = parseInt(i.value, 10);
+                if (!isNaN(v) && v > 0) reste += v;
+            });
+            var consomme = cout - reste;
+            var benefice = ventes - consomme;
+            var el = document.getElementById('benefice-preview');
+            el.innerText = fmt(benefice) + ' FCFA';
+            el.className = 'display-6 fw-bold ' + (benefice >= 0 ? 'text-success' : 'text-danger');
+            document.getElementById('benefice-detail').innerText =
+                'Vendu ' + fmt(ventes) + ' − utilisé ' + fmt(consomme);
+        }
+        document.querySelectorAll('.reste-amount').forEach(function (i) {
+            i.addEventListener('input', recompute);
+        });
+        recompute();
+
+        // Garde : ne pas clôturer tant que des changements ne sont pas synchronisés
+        // (sinon une vente/correction hors ligne atterrirait dans le mauvais cycle ou serait perdue).
+        function pendingCount() { return window.SPOffline ? SPOffline.pendingTotal() : 0; }
+        function refreshWarn() {
+            var warn = document.getElementById('close-pending-warn');
+            var n = pendingCount();
+            if (document.getElementById('close-pending-count')) document.getElementById('close-pending-count').textContent = n;
+            if (warn) warn.style.display = (n > 0) ? 'block' : 'none';
+        }
+        refreshWarn();
+        window.addEventListener('online', refreshWarn);
+        window.addEventListener('offline', refreshWarn);
+
+        form.addEventListener('submit', function (e) {
+            var n = pendingCount();
+            if (navigator.onLine && n === 0) return;   // tout est synchronisé : clôture autorisée
+            e.preventDefault();
+            var msg = !navigator.onLine
+                ? "Tu es hors ligne. Reconnecte-toi pour que tes ventes soient envoyées, puis clôture."
+                : (n + " vente(s)/correction(s) ne sont pas encore envoyées. Attends l'envoi avant de clôturer.");
+            if (window.Swal) {
+                Swal.fire({ icon: 'warning', title: "Envoie tes changements d'abord", text: msg,
+                    confirmButtonText: "D'accord", background: '#1a1a1a', color: '#fff', confirmButtonColor: '#c5a059' });
+            } else { alert(msg); }
+            if (window.SPSync) SPSync();   // tenter d'envoyer maintenant si en ligne
+            refreshWarn();
+            return false;
+        });
+    })();
+</script>
+{% endblock %}

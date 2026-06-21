@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% trans "Réserver une Table" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-8" data-aos="zoom-in">
+        <div class="text-center mb-5">
+            <h1 class="display-3 font-serif text-gold mb-2">{% trans "Réserver votre" %} <span class="text-white">{% trans "Table" %}</span></h1>
+            <div class="mx-auto bg-gold-primary mb-3" style="height: 2px; width: 100px;"></div>
+            <p class="text-white-50 fs-5">{% trans "L'Excellence Culinaire vous attend. Choisissez votre moment d'exception." %}</p>
+        </div>
+
+        <div class="card card-premium p-4 p-md-5 shadow-lg border-0 bg-dark text-white overflow-hidden position-relative">
+            <!-- Subtle Gold Accent in corner -->
+            <div class="position-absolute top-0 end-0 p-3 opacity-25">
+                <span class="display-1 text-gold">✨</span>
+            </div>
+
+            <div class="card-body position-relative" style="z-index: 1;">
+                <form method="POST" class="premium-form">
+                    {% csrf_token %}
+                    
+                    <div class="row g-4">
+                        <div class="col-md-12 mb-4">
+                            <label class="form-label text-gold small text-uppercase fw-bold letter-spacing-1">{% trans "Sélectionner une Table" %}</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-gold-transparent text-gold">
+                                    <i class="fas fa-chair"></i>
+                                </span>
+                                <select name="table" class="form-select bg-dark text-white border-gold-transparent focus-gold" required>
+                                    <option value="" disabled selected>{% trans "Choisissez votre table..." %}</option>
+                                    {% for table in tables %}
+                                        <option value="{{ table.id }}">{% trans "Table" %} {{ table.number }} ({{ table.capacity }} {% trans "places" %})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-gold small text-uppercase fw-bold letter-spacing-1">{% trans "Date" %}</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-gold-transparent text-gold">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                                <input type="date" name="date" class="form-control bg-dark text-white border-gold-transparent focus-gold" 
+                                    required min="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label text-gold small text-uppercase fw-bold letter-spacing-1">{% trans "Heure" %}</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-gold-transparent text-gold">
+                                    <i class="fas fa-clock"></i>
+                                </span>
+                                <input type="time" name="time" class="form-control bg-dark text-white border-gold-transparent focus-gold" 
+                                    required min="08:00" max="22:30">
+                            </div>
+                            <div class="form-text text-white-50 x-small mt-1">
+                                <i class="fas fa-info-circle me-1"></i> {% trans "Nos cuisines sont ouvertes de 08:00 à 22:30." %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        <button type="submit" class="btn btn-gold btn-lg px-5 py-3 fw-bold letter-spacing-1 shadow-lg transform-hover w-100">
+                            {% trans "CONFIRMER LA RÉSERVATION" %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-5 text-center text-white-50" data-aos="fade-up" data-aos-delay="200">
+            <p class="small">
+                <i class="fas fa-shield-alt text-gold me-2"></i> 
+                {% trans "Confirmation instantanée par SMS & Email." %}
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .font-serif { font-family: 'Playfair Display', serif; }
+    .letter-spacing-1 { letter-spacing: 1.5px; }
+    .border-gold-transparent { border: 1px solid rgba(212, 175, 55, 0.3) !important; }
+    .focus-gold:focus { 
+        border-color: var(--gold-primary) !important; 
+        box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.1) !important;
+        background-color: #1a1a1a !important;
+    }
+    .x-small { font-size: 0.75rem; }
+    .transform-hover { transition: all 0.3s ease; }
+    .transform-hover:hover { 
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
+    }
+    
+    /* Input customization */
+    .input-group-text { border-right: none !important; }
+    .form-control, .form-select { border-left: none !important; }
+    
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+        filter: invert(70%) sepia(50%) saturate(500%) hue-rotate(5deg);
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,173 @@
+:root {
+    --gold-primary: #D4AF37;
+    --gold-secondary: #C5A028;
+    --gold-gradient: linear-gradient(135deg, #D4AF37 0%, #F5D76E 50%, #D4AF37 100%);
+    --bg-dark: #0A0A0A;
+    --bg-card: #121212;
+    --glass-bg: rgba(18, 18, 18, 0.7);
+    --text-muted: #A0A0A0;
+    --white: #FFFFFF;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--white);
+    font-family: 'Outfit', 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, .font-serif {
+    font-family: 'Playfair Display', serif;
+}
+
+/* Premium Gold Text */
+.text-gold {
+    background: var(--gold-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: bold;
+}
+
+/* Glassmorphism Navbar */
+.navbar-premium {
+    background: var(--glass-bg);
+    backdrop-filter: blur(15px);
+    border-bottom: 2px solid var(--gold-primary);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link {
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--gold-primary) !important;
+}
+
+/* Buttons */
+.btn-gold {
+    background: var(--gold-gradient);
+    border: none;
+    color: black !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 12px 30px;
+    border-radius: 50px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.btn-gold:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
+}
+
+.btn-outline-gold {
+    border: 2px solid var(--gold-primary);
+    background: transparent;
+    color: var(--gold-primary);
+    padding: 10px 28px;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-gold:hover {
+    background: var(--gold-primary);
+    color: black;
+}
+
+/* Cards */
+.card-premium {
+    background: var(--bg-card);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.5s ease;
+}
+
+.card-premium:hover {
+    border-color: var(--gold-primary);
+    transform: scale(1.02);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+}
+
+.card-premium img {
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-premium:hover img {
+    transform: scale(1.1);
+}
+
+/* Animations */
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-up {
+    animation: slideUpFade 1s ease forwards;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gold-primary);
+    border-radius: 10px;
+}
+
+/* Stock management */
+.grayscale {
+    filter: grayscale(100%);
+    opacity: 0.6;
+}
+
+.out-of-stock {
+    border-color: rgba(220, 53, 69, 0.4) !important;
+    pointer-events: none;
+}
+
+.out-of-stock .btn-gold {
+    display: none;
+}
+
+/* ---------- Mode simple « Marché » : ergonomie mobile pour débutante ---------- */
+/* Gros boutons, grandes zones tactiles, champs lisibles (anti-zoom iOS). */
+.simple-mode .btn-touch {
+    padding: 1.05rem 1rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    border-radius: 14px;
+    line-height: 1.2;
+}
+.simple-mode .form-control,
+.simple-mode .input-group-text {
+    font-size: 1.1rem;       /* >= 16px : évite le zoom auto sur iPhone */
+    min-height: 54px;
+}
+.simple-mode .form-control.text-end { font-size: 1.5rem; }   /* montants bien lisibles */
+.simple-mode .tap-row {
+    padding: 0.95rem 0.25rem;
+    min-height: 56px;
+}
+.simple-mode .tap-row:active { background: rgba(212, 175, 55, 0.10); }
+.simple-mode label.form-label { font-size: 0.9rem; }

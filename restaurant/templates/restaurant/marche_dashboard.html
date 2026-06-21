@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Marché & Bénéfice" %} | Saveurs du Paradis{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3 simple-mode">
+    <div class="col-lg-7 col-md-9">
+
+        <div class="text-center mb-4">
+            <h1 class="display-6 font-serif text-gold mb-1">🧺 {% trans "Marché & Bénéfice" %}</h1>
+            <p class="text-white-50 small mb-1">{% trans "Combien j'ai dépensé, combien j'ai vendu, combien je gagne." %}</p>
+            <a href="{% url 'aide' %}" class="text-gold small text-decoration-none">❓ {% trans "Comment ça marche ?" %}</a>
+        </div>
+
+        {% if not marche %}
+        <div class="card card-premium border-0 bg-dark text-white text-center p-5">
+            <div class="text-gold mb-3" style="font-size: 2.5rem;">🛒</div>
+            <h4 class="text-white mb-2">{% trans "Aucun marché en cours" %}</h4>
+            <p class="text-white-50">{% trans "Démarre un marché quand tu reviens des courses (tu peux mettre une date passée)." %}</p>
+            <form action="{% url 'marche_start' %}" method="post" class="mt-2">
+                {% csrf_token %}
+                <label class="text-white-50 small d-block mb-2">{% trans "Date du marché" %}</label>
+                <input type="date" name="started_at" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
+                    class="form-control bg-black text-white border-gold-transparent mx-auto mb-3" style="max-width: 220px;">
+                <button class="btn btn-gold btn-touch w-100">{% trans "Démarrer un marché" %}</button>
+            </form>
+        </div>
+        {% else %}
+
+        <!-- Thermomètre : rembourser le marché puis bénéficier -->
+        <div class="card card-premium border-0 bg-dark text-white p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span class="text-white-50 small text-uppercase letter-spacing-1">{% trans "Marché en cours" %}</span>
+                <span class="text-white-50 small">{% trans "depuis le" %} {{ marche.started_at|date:'d/m' }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <div>
+                    <div class="text-white-50 x-small">{% trans "Acheté (ingrédients)" %}</div>
+                    <div class="fs-5 fw-bold text-white">{{ marche.cout_engage|floatformat:0 }} <small class="text-white-50">FCFA</small></div>
+                </div>
+                <div class="text-end">
+                    <div class="text-white-50 x-small">{% trans "Vendu" %}</div>
+                    <div class="fs-5 fw-bold text-gold"><span id="vendu-value">{{ marche.ventes|floatformat:0 }}</span> <small class="text-white-50">FCFA</small></div>
+                    <div id="vendu-pending-note" class="x-small" style="display:none; color:#ffe9a8;"></div>
+                </div>
+            </div>
+
+            <div class="progress bg-black" style="height: 14px; border-radius: 7px;">
+                <div id="progress-bar" class="progress-bar bg-gold-primary" role="progressbar" style="width: {{ progress_pct }}%;"></div>
+            </div>
+
+            <div class="text-center mt-3" id="thermo-line"
+                 data-cout="{{ marche.cout_engage|floatformat:0 }}"
+                 data-ventes="{{ marche.ventes|floatformat:0 }}"
+                 data-recette="{{ recette_jour|floatformat:0 }}"
+                 data-today="{{ today|date:'Y-m-d' }}">
+                {% if marche.reste_a_rembourser > 0 %}
+                    <span class="text-white-50">{% trans "Encore à rembourser :" %}</span>
+                    <span class="fw-bold text-warning">{{ marche.reste_a_rembourser|floatformat:0 }} FCFA</span>
+                {% else %}
+                    <span class="text-white-50">{% trans "Marché remboursé ✓ Bénéfice (au moins) :" %}</span>
+                    <span class="fw-bold text-success">{{ marche.benefice_provisoire|floatformat:0 }} FCFA</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Raccourci : l'action de tous les jours, en haut et en gros -->
+        <a href="{% url 'marche_vente_add' %}" class="btn btn-gold btn-touch w-100 mb-3 d-flex align-items-center justify-content-center gap-2">
+            <span style="font-size:1.6rem;">🛵</span> {% trans "Enregistrer une vente" %}
+        </a>
+
+        <!-- Recette du jour -->
+        <div class="card card-premium border-0 bg-dark text-white p-4 mb-3 d-flex flex-row justify-content-between align-items-center">
+            <span class="text-white-50">📅 {% trans "Recette d'aujourd'hui" %}</span>
+            <span class="fs-4 fw-bold text-gold"><span id="recette-value">{{ recette_jour|floatformat:0 }}</span> <small class="text-white-50">FCFA</small></span>
+        </div>
+
+        <!-- Dépenses du marché -->
+        {% if marche.depenses.all %}
+        <div class="card card-premium border-0 bg-dark text-white p-4 mb-3">
+            <div class="text-white-50 small text-uppercase letter-spacing-1 mb-3">{% trans "Ce que j'ai acheté" %}</div>
+            {% for d in marche.depenses.all %}
+            <a href="{% url 'marche_depense_edit' d.id %}" class="tap-row d-flex justify-content-between align-items-center border-bottom border-gold-transparent text-decoration-none">
+                <span class="text-white">{{ d.label }}</span>
+                <span class="text-white-50">{{ d.amount|floatformat:0 }} FCFA <i class="fas fa-pen ms-2 small"></i></span>
+            </a>
+            {% endfor %}
+            {% if marche.opening_value > 0 %}
+            <div class="d-flex justify-content-between py-2 mt-1">
+                <span class="text-white-50 fst-italic">{% trans "Reste du marché précédent" %}</span>
+                <span class="text-white-50 fst-italic">{{ marche.opening_value|floatformat:0 }} FCFA</span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Ventes du cycle -->
+        <div id="ventes-card" class="card card-premium border-0 bg-dark text-white p-4 mb-3" {% if not ventes %}style="display:none;"{% endif %}>
+            <div class="text-white-50 small text-uppercase letter-spacing-1 mb-3">{% trans "Dernières ventes" %} <span class="text-white-50">— {% trans "touche pour modifier" %}</span></div>
+            <div id="ventes-list">
+                {% for v in ventes %}
+                <a href="{% url 'marche_vente_edit' v.id %}"
+                   class="tap-row server-vente d-flex justify-content-between align-items-center border-bottom border-gold-transparent text-decoration-none"
+                   data-vid="{{ v.id }}" data-amount="{{ v.amount|floatformat:0 }}" data-date="{{ v.date|date:'Y-m-d' }}" data-client="{{ v.client }}">
+                    <span class="row-label text-white">{{ v.date|date:'d/m' }}{% if v.client %} · <span class="text-white-50">{{ v.client }}</span>{% endif %}</span>
+                    <span class="row-amount fw-bold text-gold">{{ v.amount|floatformat:0 }} FCFA <i class="fas fa-pen text-white-50 ms-2 small"></i></span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <a href="{% url 'marche_depenses' %}" class="btn btn-outline-gold btn-touch">🛒 {% trans "Faire le marché" %}</a>
+            <a href="{% url 'courses' %}" class="btn btn-outline-gold btn-touch">📝 {% trans "Liste de courses" %}</a>
+            <a href="{% url 'marche_close' %}" class="btn btn-outline-gold btn-touch">🏁 {% trans "Clôturer le marché" %}</a>
+        </div>
+        {% endif %}
+
+        <!-- Derniers marchés clôturés -->
+        {% if derniers %}
+        <div class="card card-premium border-0 bg-dark text-white p-4 mt-4">
+            <div class="text-white-50 small text-uppercase letter-spacing-1 mb-3">{% trans "Marchés précédents" %}</div>
+            {% for m in derniers %}
+            <div class="d-flex justify-content-between py-2 border-bottom border-gold-transparent">
+                <span class="text-white-50">{{ m.started_at|date:'d/m' }} → {{ m.closed_at|date:'d/m' }}</span>
+                <span class="fw-bold {% if m.benefice >= 0 %}text-success{% else %}text-danger{% endif %}">{{ m.benefice|floatformat:0 }} FCFA</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+    .bg-gold-primary { background-color: var(--gold-primary); }
+    .border-gold-transparent { border-color: rgba(212,175,55,0.12) !important; }
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .x-small { font-size: 0.72rem; }
+</style>
+
+{{ ventes_map|json_script:"ventes-map" }}
+
+<script>
+    // Hors ligne : refléter les ventes en attente (nouvelles) ET les corrections /
+    // suppressions de ventes serveur, dans le total Vendu, la recette, le thermomètre
+    // et la liste. Permet aussi de corriger/supprimer une vente serveur sans réseau.
+    (function () {
+        var thermo = document.getElementById('thermo-line');
+        if (!window.SPOffline || !thermo) return;   // pas de marché ouvert / module absent
+
+        function num(s) { return parseInt(String(s || '').replace(/\D/g, ''), 10) || 0; }
+        function fmt(n) { return Number(n).toLocaleString('fr-FR'); }
+        function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+        function attr(s) { return String(s == null ? '' : s).replace(/"/g, '&quot;'); }
+        function dm(d) { d = String(d || ''); return d.length >= 10 ? d.slice(8, 10) + '/' + d.slice(5, 7) : d; }
+        function penIcon() { return ' FCFA <i class="fas fa-pen text-white-50 ms-2 small"></i>'; }
+
+        var list = document.getElementById('ventes-list');
+        var card = document.getElementById('ventes-card');
+
+        // Carte de TOUTES les ventes du cycle (id -> {amount, date}), fournie par le serveur.
+        var ventesMap = {};
+        try { ventesMap = JSON.parse(document.getElementById('ventes-map').textContent) || {}; } catch (e) { ventesMap = {}; }
+
+        // Remet une ligne serveur à son état d'origine (après annulation d'une correction).
+        function resetRow(row) {
+            row.style.opacity = ''; row.style.textDecoration = '';
+            var oc = row.dataset.client || '';
+            row.querySelector('.row-label').innerHTML = dm(row.dataset.date) +
+                (oc ? ' · <span class="text-white-50">' + esc(oc) + '</span>' : '');
+            row.querySelector('.row-amount').innerHTML = esc(row.dataset.amount) + penIcon();
+        }
+
+        // (Ré)applique l'état hors ligne. Idempotent : tout est recalculé depuis les
+        // valeurs serveur d'origine (data-*) + la file d'opérations.
+        function applyOffline() {
+            var today = thermo.dataset.today;
+            var cout = num(thermo.dataset.cout);
+            var serverVentes = num(thermo.dataset.ventes);
+            var serverRecette = num(thermo.dataset.recette);
+
+            var ops = SPOffline.getOps();
+            var opByVid = {}; ops.forEach(function (o) { opByVid[String(o.serverId)] = o; });
+
+            // Totaux : calculés depuis la carte COMPLÈTE du cycle + la file d'ops, donc
+            // indépendants du DOM (corrects même pour une vente hors des 8 affichées).
+            var venduAdj = 0, recetteAdj = 0;
+            ops.forEach(function (op) {
+                var m = ventesMap[String(op.serverId)];
+                if (!m) return;                 // vente absente de la carte (déjà disparue) -> ignorée
+                var origAmt = m.amount, origDate = m.date;
+                if (op.type === 'delete') {
+                    venduAdj -= origAmt;
+                    if (origDate === today) recetteAdj -= origAmt;
+                } else {
+                    var newAmt = num(op.amount);
+                    var newDate = op.date || origDate;
+                    venduAdj += (newAmt - origAmt);
+                    recetteAdj += (newDate === today ? newAmt : 0) - (origDate === today ? origAmt : 0);
+                }
+            });
+
+            // Visuel des lignes serveur AFFICHÉES (markup seul, aucun calcul de total ici).
+            (list ? list.querySelectorAll('.server-vente') : []).forEach(function (row) {
+                var op = opByVid[row.dataset.vid];
+                if (!op) { resetRow(row); return; }
+                if (op.type === 'delete') {
+                    row.style.opacity = '0.45'; row.style.textDecoration = 'line-through';
+                    row.querySelector('.row-amount').innerHTML = fmt(num(row.dataset.amount)) + ' FCFA <span class="small">🗑️🕓</span>';
+                } else {
+                    var newDate = op.date || row.dataset.date;
+                    var newClient = (op.client != null ? op.client : (row.dataset.client || ''));
+                    row.style.opacity = ''; row.style.textDecoration = '';
+                    row.querySelector('.row-label').innerHTML = dm(newDate) +
+                        (newClient ? ' · <span class="text-white-50">' + esc(newClient) + '</span>' : '');
+                    row.querySelector('.row-amount').innerHTML = fmt(num(op.amount)) + ' FCFA <span class="small">🕓</span>';
+                }
+            });
+
+            // Nouvelles ventes en attente (saisies hors ligne)
+            var pending = SPOffline.getVentes();
+            var pendingSum = 0, pendingToday = 0;
+            pending.forEach(function (v) { var a = num(v.amount); pendingSum += a; if (v.date === today) pendingToday += a; });
+
+            if (list) {
+                list.querySelectorAll('.pending-vente').forEach(function (n) { n.remove(); });
+                pending.slice().reverse().forEach(function (v) {
+                    var rp = document.createElement('div');
+                    rp.className = 'pending-vente d-flex justify-content-between align-items-center py-2 border-bottom border-gold-transparent';
+                    var who = v.client ? ' · <span class="text-white-50">' + esc(v.client) + '</span>' : '';
+                    rp.innerHTML = '<span class="text-white">' + dm(v.date) + who + '</span>' +
+                        '<span class="fw-bold" style="color:#ffe9a8;">' + fmt(num(v.amount)) + ' FCFA <span class="small">🕓</span></span>';
+                    list.insertBefore(rp, list.firstChild);
+                });
+            }
+
+            var vendu = serverVentes + venduAdj + pendingSum;
+            var recette = serverRecette + recetteAdj + pendingToday;
+
+            var vv = document.getElementById('vendu-value'); if (vv) vv.textContent = fmt(vendu);
+            var totalPending = SPOffline.pendingTotal();
+            var note = document.getElementById('vendu-pending-note');
+            if (note) {
+                if (totalPending > 0) { note.textContent = '🕓 ' + totalPending + ' en attente'; note.style.display = 'block'; }
+                else { note.style.display = 'none'; }
+            }
+            var rv = document.getElementById('recette-value'); if (rv) rv.textContent = fmt(recette);
+
+            var pb = document.getElementById('progress-bar');
+            if (pb && cout > 0) pb.style.width = Math.min(100, Math.round(vendu / cout * 100)) + '%';
+            if (cout - vendu > 0) {
+                thermo.innerHTML = '<span class="text-white-50">Encore à rembourser :</span> <span class="fw-bold text-warning">' + fmt(cout - vendu) + ' FCFA</span>';
+            } else {
+                thermo.innerHTML = '<span class="text-white-50">Marché remboursé ✓ Bénéfice (au moins) :</span> <span class="fw-bold text-success">' + fmt(vendu - cout) + ' FCFA</span>';
+            }
+
+            if (card) {
+                var hasAny = (list && list.querySelectorAll('.server-vente').length > 0) || pending.length > 0;
+                card.style.display = hasAny ? 'block' : 'none';
+            }
+        }
+
+        function toast(t) {
+            if (window.Swal) Swal.fire({ icon: 'success', title: t, toast: true, position: 'top-end', timer: 3000, showConfirmButton: false, background: '#1a1a1a', color: '#fff', iconColor: '#c5a059' });
+        }
+
+        // Éditeur hors ligne d'une vente serveur (corriger / supprimer sans réseau).
+        function openOfflineEditor(row) {
+            var vid = row.dataset.vid;
+            var op = SPOffline.getOpFor(vid);
+            var curAmt = (op && op.type === 'edit') ? op.amount : row.dataset.amount;
+            var curClient = (op && op.type === 'edit') ? op.client : (row.dataset.client || '');
+            var curDate = (op && op.type === 'edit' && op.date) ? op.date : row.dataset.date;
+            var todayStr = thermo.dataset.today;
+            if (!window.Swal) return;
+            Swal.fire({
+                title: 'Corriger la vente',
+                html: '<input id="sw-date" type="date" max="' + attr(todayStr) + '" class="swal2-input" value="' + attr(curDate) + '">' +
+                      '<input id="sw-amount" type="number" inputmode="numeric" min="1" class="swal2-input" placeholder="Montant (FCFA)" value="' + num(curAmt) + '">' +
+                      '<input id="sw-client" type="text" class="swal2-input" placeholder="Client (facultatif)" value="' + attr(curClient) + '">',
+                showCancelButton: true, showDenyButton: true,
+                confirmButtonText: '✓ Enregistrer', denyButtonText: '🗑️ Supprimer', cancelButtonText: 'Fermer',
+                background: '#1a1a1a', color: '#fff', confirmButtonColor: '#c5a059', denyButtonColor: '#7a1f1f',
+                footer: op ? '<a href="#" id="sw-revert" style="color:#c5a059;">↩️ Annuler la correction en attente</a>' : '',
+                didOpen: function () {
+                    var rv = document.getElementById('sw-revert');
+                    if (rv) rv.addEventListener('click', function (e) {
+                        e.preventDefault(); SPOffline.removeOpFor(vid); resetRow(row); applyOffline(); Swal.close(); toast('Correction annulée');
+                    });
+                },
+                preConfirm: function () {
+                    var a = parseInt((document.getElementById('sw-amount').value || '').replace(/\D/g, ''), 10);
+                    if (!a || a <= 0) { Swal.showValidationMessage('Entre un montant'); return false; }
+                    return {
+                        amount: String(a),
+                        client: (document.getElementById('sw-client').value || '').trim(),
+                        date: (document.getElementById('sw-date').value || row.dataset.date),
+                    };
+                }
+            }).then(function (res) {
+                if (res.isConfirmed) {
+                    SPOffline.addEditOp(vid, { date: res.value.date, amount: res.value.amount, client: res.value.client });
+                    applyOffline(); if (window.SPRefreshPending) SPRefreshPending();
+                    toast('Correction gardée — envoi au retour du réseau');
+                } else if (res.isDenied) {
+                    SPOffline.addDeleteOp(vid);
+                    applyOffline(); if (window.SPRefreshPending) SPRefreshPending();
+                    toast('Suppression gardée — envoi au retour du réseau');
+                }
+            });
+        }
+
+        // Hors ligne : taper une vente serveur ouvre l'éditeur local (pas la page serveur).
+        if (list) list.querySelectorAll('.server-vente').forEach(function (row) {
+            row.addEventListener('click', function (e) {
+                if (navigator.onLine) return;       // en ligne : page de modification serveur normale
+                e.preventDefault();
+                openOfflineEditor(row);
+            });
+        });
+
+        window.SPDashApply = applyOffline;   // ré-appliquer l'état hors ligne (après une correction)
+        applyOffline();
+    })();
+</script>
+{% endblock %}
